@@ -1,0 +1,73 @@
+name: Decompile reference APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out Karaoke NPH
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download JADX
+        run: |
+          curl -L --fail --retry 3 \
+            https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip \
+            -o /tmp/jadx.zip
+          mkdir -p /tmp/jadx
+          unzip -q /tmp/jadx.zip -d /tmp/jadx
+
+      - name: Download APKTool
+        run: |
+          curl -L --fail --retry 3 \
+            https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar \
+            -o /tmp/apktool.jar
+
+      - name: Verify reference APK
+        run: |
+          test -s VXM-Karaoke-1.4.3-kitkat.apk
+          sha256sum VXM-Karaoke-1.4.3-kitkat.apk | tee reference-sha256.txt
+          unzip -t VXM-Karaoke-1.4.3-kitkat.apk
+
+      - name: Decode resources and Smali with APKTool
+        run: |
+          java -jar /tmp/apktool.jar d \
+            VXM-Karaoke-1.4.3-kitkat.apk \
+            -o output/apktool \
+            --force
+
+      - name: Decompile DEX to Java with JADX
+        run: |
+          JADX_BIN="$(find /tmp/jadx -type f -path '*/bin/jadx' | head -n 1)"
+          test -n "$JADX_BIN"
+          chmod +x "$JADX_BIN"
+          "$JADX_BIN" --version
+          "$JADX_BIN" -d output/jadx VXM-Karaoke-1.4.3-kitkat.apk
+
+      - name: Save decompilation reports
+        if: always()
+        run: |
+          mkdir -p output/reports
+          cp reference-sha256.txt output/reports/ 2>/dev/null || true
+          java -jar /tmp/apktool.jar --version > output/reports/apktool-version.txt 2>&1 || true
+          find output -maxdepth 3 -type f | head -n 300 > output/reports/file-index.txt || true
+
+      - name: Upload decoded project as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: karaoke-nph-decompiled-reference
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14
