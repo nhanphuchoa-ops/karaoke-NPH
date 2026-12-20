@@ -51,7 +51,7 @@ Retain the original remote HTML and app resources as reference. Changes should b
 
 ## Work sequence
 
-1. Reconcile the two APK references and compare both DEX files.
+1. Decompile `classes.dex` from the conversation-upload APK itself; keep the matching `classes2.dex` and shared resources/native libraries as separately verified references.
 2. Preserve and index recovered Java, Smali, resources and native libraries.
 3. Reconstruct a reproducible source project with a documented toolchain.
 4. Build a minimal API 19 validation APK before restoring the full features.
@@ -64,6 +64,6 @@ Retain the original remote HTML and app resources as reference. Changes should b
 
 - The GitHub artifact was downloaded and extracted successfully. The archive contains 2,786 JADX Java files, 3,182 Smali files, decoded resources and reports. JADX finished with 24 errors and exit code 3; use Smali for cases where Java output is incomplete.
 - The repository currently contains reference APK/documentation/workflow material, not a complete reproducible Android Gradle source project.
-- The APK uploaded in this conversation (SHA-256 `ea17de70…889f8d8`) differs from the APK hashed by the CI run (SHA-256 `a43ab3c9…d0fe72b`). Preserve both until their DEX/resource parity is checked.
+- The APK uploaded in this conversation (SHA-256 `ea17de70…889f8d8`) differs from the APK used by the CI run (SHA-256 `a43ab3c9…d0fe72b`). Run #3 compared entries: `classes.dex` differs, `classes2.dex` matches, and the manifest differs; the remote page, resources table, and both ARM32/ARM64 native library pairs match. Use the supplied APK as the canonical reference and decompile its primary DEX directly. The CI Java output must not be substituted for that DEX.
 - The app validates its signing-certificate digest at startup. A release signed with a different key will fail that check unless the original signing key is available or a deliberate integrity-check strategy is chosen.
 - No new APK has been built or tested on physical hardware yet.
