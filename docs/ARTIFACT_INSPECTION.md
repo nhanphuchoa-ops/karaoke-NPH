@@ -161,3 +161,32 @@ Recommended next steps:
 4. Reconstruct a reproducible Android project with API 19 compatibility and ARMv7 support.
 5. Decide the signing strategy before producing a modified APK.
 6. Implement and test secondary-display output explicitly on RK3128 and Allwinner H3 hardware; do not infer HDMI support from the default-display refresh-rate code.
+
+
+## 8. Additional TV selection UI class in the user-supplied APK
+
+A direct DEX class-definition parse of the conversation-upload APK identified **3,183 distinct class definitions** across its two DEX files. The CI APK decompilation produced 3,182 Smali class files. The one class descriptor present in the supplied APK but absent from the CI Smali tree is:
+
+`LW0/G;`
+
+The class is referenced from the supplied APK's `MainActivity` and has:
+- 31 instance fields and 1 static field.
+- 5 direct methods and 14 virtual methods.
+- A constructor taking `MainActivity` and `I/h` arguments.
+- Android UI members including FrameLayout, LinearLayout, HorizontalScrollView, ScrollView, TextView, Button and ImageView.
+- A Handler, ExecutorService, LruCache, ArrayList, and a reference to MainActivity.
+
+The DEX bytecode strings embedded in this class include:
+- `NHẬP TÊN BÀI…`
+- `TÌM`
+- `QWERTYUIOP`, `ASDFGHJKL`, `ZXCVBNM`, `1234567890`
+- `Quét mã để vào web chọn bài`
+- `BÀI TIẾP`, `TẠM DỪNG`, `THOÁT`
+- `DANH SÁCH ĐÃ CHỌN`
+- `Chưa có bài chờ`, `PHÁT`, `XÓA`, `ƯU TIÊN`
+
+These references strongly indicate that `W0/G` implements a custom on-TV song selection/search/queue interface, including an on-screen keyboard and queue item actions. Its constructor is called from `MainActivity.onCreate`; MainActivity also calls its visibility/cleanup-related methods from other lifecycle/input handlers and passes queue data to its `p(ArrayList)` method. The exact mapping of obfuscated methods should be confirmed by full method-level decompilation before rewriting.
+
+This finding strengthens the decision to use the conversation-upload APK as the canonical reference: the CI APK used for the earlier decompilation does not contain this class, so its recovered Java tree is missing part of the supplied app's TV UI. Do not silently substitute the repository APK's main DEX.
+
+The original uploaded DEX string table was also checked for `android.app.Presentation`, `DisplayManager.getDisplays()`, `createVirtualDisplay()` and `MediaRouter`; no such explicit references were found. The primary DEX does contain DisplayManager/DisplayListener references, but the presence of those references alone still does not establish a distinct HDMI presentation path.
