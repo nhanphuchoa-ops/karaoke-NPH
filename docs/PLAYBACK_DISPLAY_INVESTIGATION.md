@@ -1,41 +1,51 @@
 # Playback and external-display investigation
 
-## Confirmed from DEX string/class references
+## Confirmed from decompiled output
 
-The APK's primary DEX contains references to:
+The recovered APK contains:
 
-- AndroidX Media3 ExoPlayer classes, including `androidx.media3.exoplayer.ExoPlayer`.
-- Media3/ExoPlayer codec renderer and media codec utility classes.
-- Android `MediaCodec`, `MediaCodecList`, `MediaCodecInfo` and codec capability classes.
-- Android `DisplayManager` and `DisplayManager.DisplayListener`.
-- Android `SurfaceView` and `GLSurfaceView`.
-- Java `ServerSocket` and TLS server socket classes.
-- YouTube URL/client parsing strings and YouTube InnerTube-related messages.
+- AndroidX Media3 ExoPlayer 1.4.1 classes and codec renderer utilities.
+- Android MediaCodec, MediaCodecList and MediaCodecInfo code.
+- DisplayManager and DisplayManager.DisplayListener references.
+- SurfaceView and GLSurfaceView rendering components.
+- Native pitch-processing libraries for armeabi-v7a and arm64-v8a.
 
-These are static DEX string/class references. They confirm that these APIs/libraries are present in the compiled app, but do not alone prove which code path is used at runtime or that external-display playback succeeds.
+The manifest decoded from the CI APK reports package `com.vxm.karaoke`, minSdk 19, targetSdk 34 and version `1.4.3-kitkat`.
 
-## Engineering implications
+## Playback pipeline
 
-### Playback
-The presence of Media3/ExoPlayer suggests the original application uses a Media3-based playback pipeline or embeds related code. The implementation should inspect the actual class call sites and dependency versions before selecting a replacement. Do not assume the newest Media3 release is suitable for Android 4.4; choose a version whose documented minimum API supports API 19, or use an Android platform fallback.
+The main activity creates the player wrapper `com.vxm.karaoke.b`. That wrapper constructs the Media3/ExoPlayer instance, creates a player view, disables the built-in controls and attaches the player. The app's pitch processor loads the `karaokepitch` native library; the Java path also adjusts the playback parameters as a fallback.
 
-### Hardware decoding
-The presence of MediaCodec APIs suggests hardware codec discovery/decoding is relevant. Runtime checks must query available decoders and supported formats on each box. RK3128 and Allwinner H3 firmware can expose different codec capabilities even when both use 32-bit ARM.
+The explicit log marker is `AndroidXMedia3/1.4.1`. The app's native library set includes both 32-bit ARM and 64-bit ARM builds. This is evidence of packaged support for both ABIs, not proof of hardware decoder behavior on each vendor firmware.
 
-### External display
-The presence of DisplayManager and SurfaceView suggests display enumeration and surface-based video output are relevant investigation targets. The next step is to locate call sites and determine whether the app creates a Presentation, selects a secondary Display, or routes video through another surface. Do not treat class references as proof that HDMI output works.
+## External display finding
 
-### Local remote server
-ServerSocket and TLS server socket references are consistent with a local network service. The exact server implementation, port, authentication checks and request handlers must be recovered from DEX before reproducing them.
+The decompiled call sites narrow down the meaning of the display APIs:
 
-## Next static-analysis steps
+- `O.x` owns an ExoPlayer video-frame-release helper and gets `DisplayManager.getDisplay(0)`.
+- `O.v` implements `DisplayManager.DisplayListener`. Its `onDisplayChanged` refreshes timing data only when the changed ID is 0.
+- `O.v.onDisplayAdded` and `O.v.onDisplayRemoved` are empty.
+- `O.s` registers that listener and initializes it with display 0.
+- `M.h` queries the default display's size and dimensions for media track parameters.
+- No application-level calls to `Presentation`, `DisplayManager.getDisplays()`, `createVirtualDisplay()` or `MediaRouter` were found in the available JADX source.
 
-1. Decode the APK manifest and record SDK levels and activity declarations.
-2. Decompile both DEX files with a compatible JADX release.
-3. Search decompiled code for `DisplayManager`, `Presentation`, `Media3`, `MediaCodec`, `ServerSocket`, and the remote endpoint strings.
-4. Trace the activity/service lifecycle and identify the actual playback and remote-server owners.
-5. Compare findings with device logs from one RK3128 and one H3 device.
+The located DisplayManager code is therefore consistent with default-display refresh-rate/frame-release management for ExoPlayer. It is **not evidence of a second-display video-routing implementation**. SurfaceView and GLSurfaceView references belong to video rendering components and do not alone establish that the app chooses an HDMI secondary display.
 
-## Evidence boundary
+JADX reported 24 decompilation errors, so the absence of these call sites in the recovered Java output is not absolute proof that no such code exists anywhere in the original DEX. The Smali tree should be searched again before finalizing that conclusion.
 
-This note records class and string references observed in the compiled DEX. It deliberately distinguishes those references from runtime behavior that still requires decompilation or physical-device tests.
+## Engineering implication
+
+If the device exposes an external HDMI display as a distinct Android Display and the requirement is to show video on that secondary display, the reconstructed app likely needs an explicit display-selection and presentation/surface attachment layer. Keep the phone/control UI separate from the video output, and test the Android display IDs and firmware behavior on each physical box.
+
+Do not assume RK3128 and Allwinner H3 expose HDMI in the same way. Some TV boxes expose HDMI as the default display, while other dual-display environments expose a distinct display ID; this must be measured on the actual device.
+
+## Device validation
+
+For each target box, record:
+- `DisplayManager.getDisplays()` output and display IDs.
+- Which display ID corresponds to HDMI.
+- Supported resolution and refresh rates.
+- Whether the video decoder can attach a Surface created for the HDMI display.
+- Whether audio remains routed correctly while the phone remote controls playback.
+
+No claim of working second-screen output should be made until tested on RK3128 and H3 hardware.
