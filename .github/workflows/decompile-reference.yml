@@ -40,6 +40,10 @@ jobs:
           sha256sum VXM-Karaoke-1.4.3-kitkat.apk | tee reference-sha256.txt
           unzip -t VXM-Karaoke-1.4.3-kitkat.apk
 
+      - name: Compare repository APK with supplied reference
+        run: |
+          python3 scripts/compare_reference_apk.py VXM-Karaoke-1.4.3-kitkat.apk | tee reference-apk-comparison.txt
+
       - name: Decode resources and Smali with APKTool
         run: |
           java -jar /tmp/apktool.jar d \
@@ -67,9 +71,21 @@ jobs:
         run: |
           mkdir -p output/reports
           cp reference-sha256.txt output/reports/ 2>/dev/null || true
+          cp reference-apk-comparison.txt output/reports/ 2>/dev/null || true
           java -jar /tmp/apktool.jar --version > output/reports/apktool-version.txt 2>&1 || true
           find output -type f | sort > output/reports/file-index.txt || true
           du -sh output/apktool output/jadx > output/reports/output-sizes.txt 2>&1 || true
+          echo "=== APKTool version ==="
+          cat output/reports/apktool-version.txt
+          echo "=== Output sizes ==="
+          cat output/reports/output-sizes.txt
+          echo "=== Indexed file count ==="
+          wc -l output/reports/file-index.txt
+          echo "=== Decoded file counts ==="
+          find output/apktool -type f | wc -l
+          find output/jadx -type f | wc -l
+          echo "=== Reference comparison summary ==="
+          grep -E '^(Whole APK identical|MATCH|DIFFER|MISSING|SUMMARY|DEX RESULT)' output/reports/reference-apk-comparison.txt || true
 
       - name: Package decoded output without case-collision loss
         if: always()
