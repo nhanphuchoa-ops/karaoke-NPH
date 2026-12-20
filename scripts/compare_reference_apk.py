@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the repository APK with the APK originally supplied for Karaoke NPH.
 
-This script reads the APK in place and reports per-entry SHA-256 comparisons.
+The script reads the APK in place and reports per-entry SHA-256 comparisons.
 It never modifies the APK.
 """
 from __future__ import annotations
@@ -26,8 +26,10 @@ EXPECTED = {
     "META-INF/CERT.RSA": "ae2ad94250ede9b5fc424b3f81828fde3c30563c3cb0e06414c7cf5dc05150fd",
 }
 
+
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
 
 def main() -> int:
     apk = sys.argv[1] if len(sys.argv) > 1 else "VXM-Karaoke-1.4.3-kitkat.apk"
@@ -35,7 +37,9 @@ def main() -> int:
         print(f"ERROR: APK missing or empty: {apk}")
         return 2
 
-    whole_hash = sha256(open(apk, "rb").read())
+    with open(apk, "rb") as handle:
+        whole_hash = sha256(handle.read())
+
     print("KARAOKE NPH APK REFERENCE COMPARISON")
     print(f"Candidate: {apk}")
     print(f"Candidate size: {os.path.getsize(apk)} bytes")
@@ -46,21 +50,24 @@ def main() -> int:
     print("PER-ENTRY SHA256 COMPARISON")
     print("STATUS\tENTRY\tSIZE_BYTES\tCANDIDATE_SHA256")
 
-    matches = 0
-    differences = 0
-    missing = 0
+    matches = differences = missing = 0
+    dex_results: dict[str, bool] = {}
     try:
         with zipfile.ZipFile(apk, "r") as archive:
             bad_member = archive.testzip()
             if bad_member:
                 print(f"ERROR: ZIP CRC test failed at {bad_member}")
                 return 3
+
             available = set(archive.namelist())
             for name, expected_hash in EXPECTED.items():
                 if name not in available:
                     print(f"MISSING\t{name}\t-\t-")
                     missing += 1
+                    if name in ("classes.dex", "classes2.dex"):
+                        dex_results[name] = False
                     continue
+
                 data = archive.read(name)
                 candidate_hash = sha256(data)
                 same = candidate_hash == expected_hash
@@ -69,19 +76,23 @@ def main() -> int:
                     matches += 1
                 else:
                     differences += 1
+                if name in ("classes.dex", "classes2.dex"):
+                    dex_results[name] = same
+
     except (OSError, zipfile.BadZipFile) as exc:
         print(f"ERROR: Cannot read APK ZIP: {exc}")
         return 4
 
     print()
     print(f"SUMMARY: {matches} matched, {differences} differed, {missing} missing")
+    both_dex_match = all(dex_results.get(name, False) for name in ("classes.dex", "classes2.dex"))
     print("DEX RESULT: " + (
         "BOTH DEX FILES MATCH THE SUPPLIED APK"
-        if all(name in available and sha256(archive.read(name)) == digest
-               for name, digest in EXPECTED.items() if name in ("classes.dex", "classes2.dex"))
-        else "AT LEAST ONE DEX FILE DIFFERS OR IS MISSING"
+        if both_dex_match else
+        "AT LEAST ONE DEX FILE DIFFERS OR IS MISSING"
     ))
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
