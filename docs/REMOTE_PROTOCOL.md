@@ -1,22 +1,25 @@
-# Remote protocol notes (observed from packaged remote.html)
+# Remote protocol notes
 
-This document records only client-side behavior directly visible in the APK's packaged `assets/remote.html`. Server behavior and validation rules still need confirmation from DEX analysis or device testing.
+This document combines the client-side contract in the packaged `assets/remote.html` with server-side behavior recovered from the decompiled DEX.
 
 ## Connection and request rules
 
-- The remote page reads a `token` value from its URL query string.
-- Every API request appends that token as a query parameter.
-- Requests use `fetch` with `cache: no-store` and a 5-second abort timeout.
-- GET is used when no data object is supplied.
-- POST requests use `Content-Type: application/json; charset=utf-8` and JSON request bodies.
-- The page polls `/state?phone=1`; the normal visible-page polling interval is about 1.5 seconds, and it backs off when hidden or disconnected.
+- The TV starts the local server on port `8686`; if that port cannot be bound, the app tries an ephemeral port.
+- A UUID token is generated once and persisted in app preferences as `remote_token`.
+- The TV builds a local URL from its LAN IPv4 address, the actual server port and `?token=<uuid>`, then generates a QR code for that URL.
+- The remote page reads the `token` query parameter and appends it to API requests.
+- The server handler checks the token on incoming requests. If an Origin header is present, it must match `http://<Host>`.
+- JSON POST bodies must use `application/json` and have a content length from 1 to 8192 bytes.
+- Requests use `cache: no-store` and the remote page uses a 5-second abort timeout.
+- The page polls `/state?phone=1`; the normal visible-page polling interval is about 1.5 seconds and it backs off when hidden or disconnected.
 
-## Observed endpoints
+## Recovered server routes
 
 | Endpoint | Method | Client-supplied data / use |
 |---|---|---|
-| `/state?phone=1` | GET | Fetches current playback state, queue, tone and scoring state |
-| `/search?q=...` | GET | Search query in URL; response is expected to contain `results` |
+| `/` | GET | Returns the packaged `remote.html` page |
+| `/state?phone=1` | GET | Fetches current playback state, queue, tone and scoring state; marks phone as connected |
+| `/search?q=...` | GET | Searches using the stored YouTube API key |
 | `/add` | POST | `{id,title,channel,len}` |
 | `/play` | POST | `{key}` for a queued item |
 | `/priority` | POST | `{key}` for a queued item |
@@ -25,22 +28,23 @@ This document records only client-side behavior directly visible in the APK's pa
 | `/next` | POST | Empty JSON object |
 | `/seek` | POST | `{ms}` |
 | `/tone` | POST | `{tone}`; client clamps from -6 to +6 in 0.5 steps |
-| `/cheer` | POST | `{type}`; values in client include applause, cheer, whistle, laugh, drum, badum, boo, kiss, horn |
+| `/cheer` | POST | `{type}`; client values include applause, cheer, whistle, laugh, drum, badum, boo, kiss, horn |
 | `/scoring` | POST | `{on}` boolean |
-| `/disconnect` | POST | Empty JSON object |
+| `/disconnect` | POST | Marks the phone remote disconnected |
 
-## Expected state fields used by the client
+## State response fields
 
-The remote page reads these fields from the state response:
-
-- `current`: current item, including `key`, `id`, `title`, and optionally `channel`.
-- `waiting`: queue array. Each item is displayed with `key`, `id`, `title`, optionally `channel` and `len`.
-- `pos`, `dur`, `paused`: playback position, duration and paused state.
-- `tone`: current tone value.
+The server returns:
+- `current`: current item, including `key`, `id`, `title`, and optional `channel`.
+- `waiting`: queue array. Each item may include `key`, `id`, `title`, `channel`, and `len`.
+- `api`: whether a YouTube API key is configured.
+- `tone`: current pitch/tone value.
+- `paused`: paused state.
+- `pos`, `dur`: playback position and duration.
 - `scoring`: scoring enabled state.
-- `score`: optional scoring result with `points`, `praise`, `title` and `at`.
+- `score`: latest scoring result or null; fields include `points`, `praise`, `title`, and `at`.
 
-Search results are expected to expose `id`, `title`, and optionally `channel`, `len`, and `views`.
+Search results are expected to expose `id`, `title`, and optional `channel`, `len`, and `views`.
 
 ## UI features confirmed in the remote page
 
@@ -52,9 +56,10 @@ Search results are expected to expose `id`, `title`, and optionally `channel`, `
 - Add by direct video link and title.
 - Disconnect/reconnect behavior and connection status indicator.
 
-## Reimplementation cautions
+## Security and implementation notes
 
-- Do not assume this client-side list is the complete server API.
-- Do not invent a volume endpoint: no volume request was found in the inspected remote page section. Confirm whether volume is handled elsewhere in the app before implementing it.
 - Keep token handling local to the TV/phone connection and never hard-code a shared token in source.
 - Validate all request values on the TV-side server; the browser client is not a security boundary.
+- The recovered server also applies `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a Content-Security-Policy header.
+- The server code uses cleartext HTTP for this local interface; do not assume HTTPS/TLS is active merely because Conscrypt/TLS classes are packaged.
+- The inspected remote page does not show a volume endpoint. Do not invent one without confirming the volume-control path elsewhere in the app.
