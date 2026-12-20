@@ -47,13 +47,20 @@ jobs:
             -o output/apktool \
             --force
 
-      - name: Decompile DEX to Java with JADX
+      - name: Decompile DEX to Java with JADX (keep partial output)
         run: |
           JADX_BIN="$(find /tmp/jadx -type f -path '*/bin/jadx' | head -n 1)"
           test -n "$JADX_BIN"
           chmod +x "$JADX_BIN"
           "$JADX_BIN" --version
-          "$JADX_BIN" -d output/jadx VXM-Karaoke-1.4.3-kitkat.apk
+          mkdir -p output/jadx
+          set +e
+          "$JADX_BIN" --show-bad-code -d output/jadx VXM-Karaoke-1.4.3-kitkat.apk 2>&1 | tee output/jadx/jadx-console.log
+          JADX_EXIT=${PIPESTATUS[0]}
+          set -e
+          echo "$JADX_EXIT" > output/jadx/jadx-exit-code.txt
+          echo "JADX exit code: $JADX_EXIT"
+          # JADX may return 3 after writing useful Java output. Keep the output for review.
 
       - name: Save decompilation reports
         if: always()
@@ -61,13 +68,24 @@ jobs:
           mkdir -p output/reports
           cp reference-sha256.txt output/reports/ 2>/dev/null || true
           java -jar /tmp/apktool.jar --version > output/reports/apktool-version.txt 2>&1 || true
-          find output -maxdepth 3 -type f | head -n 300 > output/reports/file-index.txt || true
+          find output -type f | sort > output/reports/file-index.txt || true
+          du -sh output/apktool output/jadx > output/reports/output-sizes.txt 2>&1 || true
+
+      - name: Package decoded output without case-collision loss
+        if: always()
+        run: |
+          if [ -d output ]; then
+            tar -czf karaoke-nph-decompiled-reference.tar.gz -C output .
+            sha256sum karaoke-nph-decompiled-reference.tar.gz > karaoke-nph-decompiled-reference.tar.gz.sha256
+          fi
 
       - name: Upload decoded project as workflow artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: karaoke-nph-decompiled-reference
-          path: output/
+          path: |
+            karaoke-nph-decompiled-reference.tar.gz
+            karaoke-nph-decompiled-reference.tar.gz.sha256
           if-no-files-found: warn
           retention-days: 14
