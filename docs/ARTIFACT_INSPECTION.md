@@ -64,7 +64,29 @@ However, the following entries were compared byte-for-byte between the supplied 
 The signing certificate fingerprints also match:
 `B6:E5:B5:62:12:C5:D3:F5:1F:9F:97:58:54:80:04:91:34:7B:4B:F3:B4:42:62:2E:8F:66:97:C8:3D:26:8E:DB`
 
-The two DEX payloads have not yet been compared directly. Keep both APKs as separate immutable references until the DEX and resource differences are resolved.
+### Direct per-entry comparison — workflow run #3 (2026-12-20)
+
+A new CI comparison script was added at `scripts/compare_reference_apk.py` and executed on repository APK commit `825d954ea27d550e92ca80db898ca584c47b2a1a`. The run succeeded and its report was saved inside the new artifact.
+
+| Entry | Supplied APK | Repository APK (CI) | Result |
+|---|---|---|---|
+| `classes.dex` | 3,216,280 bytes; SHA-256 `57f25b0773a75a0b6a0865ac07d3ce4ed9cfede656bbb3ee9e1f2d9a5e35d5ba` | 3,213,464 bytes; SHA-256 `5407d0beabde33e0207ef7ba5853579e77c3d395cb1594c766fa84ce24839d65` | **DIFFERENT** |
+| `classes2.dex` | 650,648 bytes; SHA-256 `82fa98063e7bd8da146ac018d1cecc94850b701396814bf589690faab70e10f1` | same SHA-256 and size | **MATCH** |
+| `assets/remote.html` | SHA-256 `d27436c4d8b276c074d2c2b4a15b545b10f47f76f33b2e613bd0afd0d92711c2` | same | **MATCH** |
+| `assets/donate.png` | SHA-256 `78e59628b33b2456f5c8cd2242c8a01f69f2d1425ddfabf1236a9762168b91fe` | same | **MATCH** |
+| `lib/armeabi-v7a/libkaraokepitch.so` | SHA-256 `7c11fe5092080a883ee7a2777da275063eed4a4eebce085a23db2bba761b3394` | same | **MATCH** |
+| `lib/arm64-v8a/libkaraokepitch.so` | SHA-256 `5bc45bcde7bcda7e2babd4bd6e74e6307da1f75433d23cafb0a3a59ace6873b2` | same | **MATCH** |
+| `lib/armeabi-v7a/libconscrypt_jni.so` | SHA-256 `afc1b6b0773522a808b204d93a464194b41f790eb98e4dc0b344e0f6310d04ee` | same | **MATCH** |
+| `lib/arm64-v8a/libconscrypt_jni.so` | SHA-256 `e56cef08ace020564ec2de3899cdc0c7bb3ae3123dc547df544055f23636acb6` | same | **MATCH** |
+| `resources.arsc` | SHA-256 `67286d11efeb74f95b101ef92945cdfa5a9f1d091595186892e0e918356e99af` | same | **MATCH** |
+| `AndroidManifest.xml` | 6,684 bytes; SHA-256 `092f0afb478d5b8314003c9fd30b243ff3f0a1c0edb76d904c2f5cd37c23d76d` | 6,700 bytes; SHA-256 `5b725b6032643b62fc2cdb8de8c0f910f943b8cef5e5ac744a4e958907d4f197` | **DIFFERENT** |
+| `META-INF/CERT.RSA` | 2,078 bytes; SHA-256 `ae2ad94250ede9b5fc424b3f81828fde3c30563c3cb0e06414c7cf5dc05150fd` | 2,078 bytes; SHA-256 `684d1a1fadd8b12d8b9012981d75661ee45265db5bf3ee800f6cd6cc296c6d79` | **DIFFERENT bytes** |
+
+Summary: **8 matched, 3 differed, 0 missing**. The CI APK is not identical to the supplied APK. In particular, the primary DEX and binary manifest differ; the secondary DEX, resources table, remote page and native libraries match.
+
+The raw `CERT.RSA` PKCS#7 files differ byte-for-byte, but `keytool -printcert` reports the same certificate subject, serial number and SHA-256 certificate fingerprint for both APKs. Thus the leaf signing certificate matches; the binary signature block differs because its signed APK contents differ. Do not interpret a differing `CERT.RSA` file hash alone as proof of a different certificate.
+
+**Base-selection decision:** treat the conversation-upload APK (SHA-256 beginning `ea17de70`) as the user's supplied reference. Do not substitute the repository APK (SHA-256 beginning `a43ab3c9`) without explicit confirmation. Use the identical `classes2.dex`, assets and native libraries as corroborating overlap only; the primary DEX must be compared/decompiled from the supplied APK before source reconstruction.
 
 ## 3. Manifest and platform information recovered from the CI APK
 
