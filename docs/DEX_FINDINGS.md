@@ -90,3 +90,19 @@ Do not treat the CI decompiled Java tree as a byte-for-byte reconstruction of th
 4. Reconstruct a reproducible source project and trace playback/source selection and error handling.
 5. Add a deliberate secondary-display routing implementation only if HDMI output on the target devices requires it; do not mistake default-display refresh-rate handling for secondary display routing.
 6. Validate install, playback, tone processing, remote control and HDMI output on physical RK3128 and Allwinner H3 devices.
+
+
+## Additional UI class found only in the user-supplied APK
+
+The conversation-upload APK contains the class descriptor `LW0/G;`, which is missing from the CI APK's Smali tree. The supplied APK has 3,183 DEX class definitions; the CI APK tree contains 3,182 Smali classes.
+
+DEX metadata for `LW0/G`:
+- 31 instance fields and 1 static field.
+- 5 direct methods and 14 virtual methods.
+- Constructor accepts `MainActivity` and `I/h`.
+- Owns multiple Android layout widgets, an on-screen keyboard, queue views, a Handler, ExecutorService and LruCache.
+- Embedded UI labels include search text, keyboard rows, selected-list heading, empty-queue message and Play/Delete/Priority actions.
+
+The supplied APK's `MainActivity.onCreate` invokes the `LW0/G` constructor. Other MainActivity handlers invoke its methods for visibility/input handling and queue updates. This is strong evidence that the user's supplied APK includes an on-TV song selection and queue interface absent from the repository APK that was decompiled in the initial CI run.
+
+The CI APK's Java output must therefore not be treated as a complete source representation of the user's supplied APK. The missing class and differing primary DEX must be recovered from the user's APK directly.
