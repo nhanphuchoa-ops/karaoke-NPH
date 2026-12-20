@@ -2,11 +2,11 @@
 
 ## Decision
 
-Karaoke NPH will be developed by modifying/reconstructing the supplied APK's behavior, not by replacing it with an unrelated karaoke application. The original APK remains immutable and is retained at the repository root as the reference binary.
+Karaoke NPH will be developed by reconstructing the supplied application's behavior, not by replacing it with an unrelated karaoke application. The original APKs remain immutable reference binaries; do not silently replace one APK with another when their checksums differ.
 
 ## What we will preserve
 
-The packaged phone remote demonstrates these existing user-facing capabilities:
+The recovered phone remote and server implementation demonstrate these existing capabilities:
 
 - Current song and playback timeline.
 - Search and add to waiting queue.
@@ -19,21 +19,26 @@ The packaged phone remote demonstrates these existing user-facing capabilities:
 
 No feature is to be removed just because it is inconvenient to reimplement. Where the original behavior cannot yet be recovered, mark it as unknown and investigate rather than silently omitting it.
 
-## Proposed reconstruction layers
+## Recovered architecture
 
 ### 1. Original application shell
-Recover the original manifest, launcher/activity/service declarations, resources, assets and dependency metadata. Preserve package/component behavior where licensing and technical constraints allow.
+
+Package: `com.vxm.karaoke`. The CI APK manifest reports version `1.4.3-kitkat`, versionCode 113, minSdk 19 and targetSdk 34. The launcher activity is `MainActivity`; the application class is `SecureApplication`.
 
 ### 2. Playback engine
-Trace the embedded Media3 1.4.1 usage and reproduce its source selection, player lifecycle, audio processing, buffering and error handling. Verify Android 4.4 API compatibility before reusing any dependency version.
+
+The player wrapper `com.vxm.karaoke.b` creates the Media3 1.4.1 player and the associated player view. Pitch adjustment is handled by `PitchProcessor` and the optional native `libkaraokepitch.so`. The final dependency choices must continue to support API 19 or use a compatible fallback.
 
 ### 3. Display routing
-Trace DisplayManager and presentation-related call sites. Separate display discovery from video-surface attachment so the primary display and HDMI secondary display can be tested independently.
+
+The available decompiled call sites use DisplayManager for default-display refresh-rate and size information. They do not show a dedicated Presentation/secondary-display route. If HDMI must be selected as a separate display, implement and test an explicit output-routing layer rather than assuming the original APK already provides it.
 
 ### 4. Local control server
-Reconstruct the actual server routes, port, bind address, token generation/validation and state model from DEX. The remote HTML is the client-side contract only; it is not sufficient evidence of server implementation details.
+
+The app's server handler is `W0.o`. It starts on port 8686 with an ephemeral-port fallback, uses a persisted UUID token and serves the packaged `remote.html`. Server-side route and request-validation details are recorded in `REMOTE_PROTOCOL.md`.
 
 ### 5. User interface and assets
+
 Retain the original remote HTML and app resources as reference. Changes should be additive and should not break the phone remote or TV interface.
 
 ## Hardware compatibility policy
@@ -46,14 +51,19 @@ Retain the original remote HTML and app resources as reference. Changes should b
 
 ## Work sequence
 
-1. Static recovery: manifest, resources, DEX classes and native library inventory.
-2. Behavior tracing: player, display, server and queue.
-3. Reproducible source project: document toolchain and dependency versions.
-4. Minimal validation build: install and launch on API 19 before adding features.
-5. Feature-by-feature parity tests against the original APK.
-6. Hardware tests on RK3128 and H3.
-7. Only then create a release APK.
+1. Reconcile the two APK references and compare both DEX files.
+2. Preserve and index recovered Java, Smali, resources and native libraries.
+3. Reconstruct a reproducible source project with a documented toolchain.
+4. Build a minimal API 19 validation APK before restoring the full features.
+5. Restore playback, queue, remote server and tone/scoring behavior.
+6. Implement secondary-display routing if the physical hardware requires it.
+7. Run feature parity tests and hardware tests on RK3128 and H3.
+8. Create a release APK only after installation and playback validation.
 
-## Current limitations
+## Current status and limitations
 
-The current analysis environment has the original APK and extracted DEX/assets, but does not currently have JADX or apktool installed. Therefore full Java source reconstruction and decoded manifest inspection have not yet been performed. The next code-recovery step requires a compatible decompiler/toolchain. No claim is made that a new APK can be built at this stage.
+- The GitHub artifact was downloaded and extracted successfully. The archive contains 2,786 JADX Java files, 3,182 Smali files, decoded resources and reports. JADX finished with 24 errors and exit code 3; use Smali for cases where Java output is incomplete.
+- The repository currently contains reference APK/documentation/workflow material, not a complete reproducible Android Gradle source project.
+- The APK uploaded in this conversation (SHA-256 `ea17de70…889f8d8`) differs from the APK hashed by the CI run (SHA-256 `a43ab3c9…d0fe72b`). Preserve both until their DEX/resource parity is checked.
+- The app validates its signing-certificate digest at startup. A release signed with a different key will fail that check unless the original signing key is available or a deliberate integrity-check strategy is chosen.
+- No new APK has been built or tested on physical hardware yet.
