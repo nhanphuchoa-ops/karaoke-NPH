@@ -69,7 +69,14 @@ The extracted CI APK manifest reports package `com.vxm.karaoke`, minSdk 19, targ
 
 The conversation-upload APK has SHA-256 `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8` and is 6,405,928 bytes. The CI workflow log recorded the repository APK checksum as `a43ab3c97e3bfb97ce292a988f2d943a14122951dde1e3c3e6621d740d0fe72b`; the repository Git tree at the workflow commit records that file as 6,404,784 bytes. They are different APK binaries and must remain separate references until DEX/resource parity is confirmed.
 
-The six checked files `assets/remote.html`, `assets/donate.png`, and the ARM32/ARM64 `libkaraokepitch.so` and `libconscrypt_jni.so` libraries matched byte-for-byte between the conversation APK and the artifact's decoded CI tree. The signing-certificate SHA-256 fingerprint also matched between the two references. The DEX payloads have not yet been compared directly.
+The direct per-entry comparison from workflow run #3 established:
+- `classes.dex` differs: supplied APK size 3,216,280 bytes and SHA-256 `57f25b0773a75a0b6a0865ac07d3ce4ed9cfede656bbb3ee9e1f2d9a5e35d5ba`; repository APK size 3,213,464 bytes and SHA-256 `5407d0beabde33e0207ef7ba5853579e77c3d395cb1594c766fa84ce24839d65`.
+- `classes2.dex` matches exactly: SHA-256 `82fa98063e7bd8da146ac018d1cecc94850b701396814bf589690faab70e10f1`.
+- `AndroidManifest.xml` differs (6,684 vs 6,700 bytes).
+- `resources.arsc`, `assets/remote.html`, `assets/donate.png`, and both ABI variants of `libkaraokepitch.so` and `libconscrypt_jni.so` match exactly.
+- The `META-INF/CERT.RSA` containers differ byte-for-byte, but the extracted certificate's SHA-256 fingerprint matches across both APKs.
+
+Do not treat the CI decompiled Java tree as a byte-for-byte reconstruction of the supplied APK's primary DEX. The CI tree is suitable for shared components and for the matching second DEX, but the primary DEX must be decompiled from the supplied APK itself before selecting source as the reconstruction base.
 
 ## Important signing constraint
 
