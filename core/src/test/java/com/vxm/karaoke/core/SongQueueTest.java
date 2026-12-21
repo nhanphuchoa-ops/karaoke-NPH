@@ -28,7 +28,8 @@ public final class SongQueueTest {
         testAdvanceAndEmptyQueue();
         testUnknownIdDoesNotChangeQueue();
         testSnapshotCannotBeMutated();
-        System.out.println("SongQueue: 7 tests passed");
+        testSongQueueUsesQueueUuidNotVideoId();
+        System.out.println("SongQueue: 8 tests passed");
     }
 
     private static void testFirstSongBecomesCurrent() {
@@ -96,6 +97,20 @@ public final class SongQueueTest {
         } catch (UnsupportedOperationException expected) {
             // Expected.
         }
+    }
+
+    private static void testSongQueueUsesQueueUuidNotVideoId() {
+        SongQueue<SongItem> queue = new SongQueue<SongItem>(new SongQueue.IdProvider<SongItem>() {
+            @Override public String getId(SongItem item) { return item.getQueueId(); }
+        });
+        SongItem current = new SongItem("dQw4w9WgXcQ", "Current", "", "");
+        SongItem firstDuplicate = new SongItem("dQw4w9WgXcQ", "First duplicate", "", "");
+        SongItem secondDuplicate = new SongItem("dQw4w9WgXcQ", "Second duplicate", "", "");
+        queue.add(current);
+        queue.add(firstDuplicate);
+        queue.add(secondDuplicate);
+        assertSame(secondDuplicate, queue.playNow(secondDuplicate.getQueueId()), "select exact queue item");
+        assertSame(firstDuplicate, queue.getPendingSnapshot().get(0), "other duplicate remains queued");
     }
 
     private static SongQueue<Song> sample() {
