@@ -55,6 +55,14 @@ jobs:
         run: |
           python3 scripts/compare_reference_apk.py VXM-Karaoke-1.4.3-kitkat.apk | tee reference-apk-comparison.txt
 
+
+      - name: Verify repository APK contains ARMv7 native libraries
+        run: |
+          python3 scripts/apk_abi_inventory.py \
+            VXM-Karaoke-1.4.3-kitkat.apk \
+            --require-abi armeabi-v7a \
+            --json output/reports/repository-apk-abi-inventory.json
+
       - name: Decode resources and Smali with APKTool
         run: |
           java -jar /tmp/apktool.jar d \
