@@ -32,7 +32,17 @@ jobs:
           mkdir -p build/core-java
           javac --release 8 -d build/core-java \
             core/src/main/java/com/vxm/karaoke/core/SongMetadataParser.java \
-            core/src/test/java/com/vxm/karaoke/core/SongMetadataParserTest.java
+            core/src/main/java/com/vxm/karaoke/core/YouTubeVideoIdParser.java \
+            core/src/main/java/com/vxm/karaoke/core/SongQueue.java \
+            core/src/test/java/com/vxm/karaoke/core/SongMetadataParserTest.java \
+            core/src/test/java/com/vxm/karaoke/core/YouTubeVideoIdParserTest.java \
+            core/src/test/java/com/vxm/karaoke/core/SongQueueTest.java
 
-      - name: Run core tests
+      - name: Run metadata parser tests
         run: java -cp build/core-java com.vxm.karaoke.core.SongMetadataParserTest
+
+      - name: Run YouTube URL parser tests
+        run: java -cp build/core-java com.vxm.karaoke.core.YouTubeVideoIdParserTest
+
+      - name: Run waiting queue tests
+        run: java -cp build/core-java com.vxm.karaoke.core.SongQueueTest
