@@ -41,7 +41,9 @@ public final class SongItemTest {
     private static void testChannelAndDurationAreBounded() {
         SongItem song = new SongItem("dQw4w9WgXcQ",
                 "Title",
-                "1234567890".repeat(12),
+                "1234567890" + "1234567890" + "1234567890" + "1234567890"
+                        + "1234567890" + "1234567890" + "1234567890" + "1234567890"
+                        + "1234567890" + "1234567890" + "1234567890" + "1234567890",
                 "123456789012345");
         assertEquals(100, song.getChannel().length(), "channel max length");
         assertEquals(12, song.getDuration().length(), "duration max length");
