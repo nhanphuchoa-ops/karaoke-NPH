@@ -23,7 +23,7 @@ The supplied TV interface adds on-screen song search, a D-pad keyboard, queue ca
 
 ### 1. Original application shell
 
-Package: `com.vxm.karaoke`. The supplied APK and repository candidate are distinct binaries. The CI APK manifest reports version `1.4.3-kitkat`, versionCode 113, minSdk 19 and targetSdk 34. The launcher activity is `MainActivity`; the application class is `SecureApplication`.
+Package: `com.vxm.karaoke`. The canonical user-supplied APK has SHA-256 `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`; its actual manifest declares version `1.5.0`, versionCode 115, minSdk 19 and targetSdk 34, despite the filename containing `1.4.3-kitkat`. The launcher activity is `MainActivity`; the application class is `SecureApplication`. The repository candidate APK is a different binary and its metadata must not be substituted for the canonical reference. See [CANONICAL_REFERENCE_APK.md](CANONICAL_REFERENCE_APK.md).
 
 ### 2. Playback engine
 
