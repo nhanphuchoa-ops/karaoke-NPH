@@ -25,7 +25,8 @@ class DexInventoryTests(unittest.TestCase):
             module.uleb128(bytes([0x80]), 0)
 
     def test_modified_utf8_null_and_surrogate_pair(self):
-        self.assertEqual(module.decode_mutf8(b"A\\xc0\\x80B"), "A\\x00B")
+        encoded_null = bytes([0x41, 0xC0, 0x80, 0x42])
+        self.assertEqual(module.decode_mutf8(encoded_null), "A" + chr(0) + "B")
         self.assertEqual(module.decode_mutf8(bytes.fromhex("eda0bdedb880")), "😀")
 
     def test_instruction_widths(self):
