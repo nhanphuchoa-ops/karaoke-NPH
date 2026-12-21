@@ -53,15 +53,16 @@ Retain the original remote HTML and app resources as reference. Changes should b
 
 ## Work sequence
 
-1. Finish decompiling the exact supplied APK's `classes.dex`, including `LW0/G;` and its callback classes.
-2. Preserve and index recovered Java, Smali, resources and native libraries from the correct reference binary.
-3. Trace the TV keyboard, D-pad navigation, search callbacks and the exact mapping of each queue action.
-4. Reconstruct a reproducible source project with a documented toolchain.
-5. Build a minimal API 19 validation APK before restoring the full features.
-6. Restore playback, queue, remote server and tone/scoring behavior.
-7. Implement secondary-display routing only if HDMI testing on the target devices requires it.
-8. Run feature parity tests and hardware tests on RK3128 and H3.
-9. Create a release APK only after installation and playback validation.
+1. Complete a full Smali/JADX decompilation of the exact supplied APK's `classes.dex`; the DEX inventory is only an evidence/indexing tool.
+2. Preserve and index recovered classes, callback classes, resources and native libraries from the correct reference binary.
+3. Reconstruct the TV keyboard, D-pad navigation, search-result cards and verified queue-button mapping.
+4. Reconstruct the hybrid YouTube search flow (direct URL parsing, YouTube HTML results, then Data API fallback) as documented in `YOUTUBE_SEARCH_PIPELINE.md`.
+5. Reconstruct a reproducible Android source project with a documented API 19-compatible toolchain.
+6. Build a minimal API 19 validation APK before restoring the full features.
+7. Restore playback, queue, remote server and tone/scoring behavior without removing original capabilities.
+8. Implement secondary-display routing only if HDMI testing on the target devices requires it.
+9. Run feature parity tests and hardware tests on RK3128 and H3.
+10. Create a release APK only after signing, installation and playback validation are resolved.
 
 ## Current status and limitations
 
