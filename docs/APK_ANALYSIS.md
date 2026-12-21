@@ -1,8 +1,11 @@
-# APK inspection — VXM Karaoke 1.4.3 KitKat reference
+# APK inspection — Karaoke NPH canonical supplied reference
 
 ## Scope and preservation
 
-- Reference file: `VXM-Karaoke-1.4.3-kitkat_01(1).apk`
+- Reference file: `VXM-Karaoke-1.4.3-kitkat_01(1).apk` (filename only; the manifest actually declares version `1.5.0`).
+- Canonical APK SHA-256: `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`.
+- Manifest: package `com.vxm.karaoke`, versionName `1.5.0`, versionCode `115`, minSdk `19`, targetSdk `34`, compileSdk `34`.
+- Application: `com.vxm.karaoke.SecureApplication`; launcher: `com.vxm.karaoke.MainActivity`.
 - The supplied APK is treated as read-only reference material.
 - This repository is a new project. Do not import code, libraries, or build configuration from earlier projects.
 - APK decompilation can recover compiled classes/resources, but cannot guarantee restoration of the original source, comments, variable names, or exact project structure.
@@ -38,11 +41,11 @@ The remote page appends a `token` query parameter to its API requests. This sugg
 
 ## Important unknowns / next analysis
 
-1. Decode the binary AndroidManifest.xml to confirm minSdkVersion, targetSdkVersion, version code/name and component declarations.
+1. Decode and validate the canonical APK manifest; see [CANONICAL_REFERENCE_APK.md](CANONICAL_REFERENCE_APK.md) for its verified version and SDK values.
 2. Decompile both DEX files and identify the embedded HTTP server, route handlers, playback engine, display/second-screen handling and queue model.
 3. Inspect resources and native library dependencies.
 4. Build a clean, independently structured implementation and test on Android 4.4 / RK3128 before claiming compatibility.
 
 ## Compatibility caution
 
-The presence of an `armeabi-v7a` native library is encouraging for 32-bit ARM devices, but does not by itself prove Android 4.4 compatibility. The manifest SDK values and native/API calls must be checked.
+The canonical APK declares minSdk 19 and contains `armeabi-v7a` native libraries. These are compatibility indicators, not proof that playback, TLS, JNI or HDMI behavior works on every Android 4.4 vendor firmware.
