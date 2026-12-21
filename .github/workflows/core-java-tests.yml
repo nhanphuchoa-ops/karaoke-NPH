@@ -11,6 +11,8 @@ on:
   pull_request:
     paths:
       - "core/**"
+      - "scripts/**"
+      - "tests/**"
       - ".github/workflows/core-java-tests.yml"
 
 permissions:
