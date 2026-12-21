@@ -34,9 +34,11 @@ jobs:
             core/src/main/java/com/vxm/karaoke/core/SongMetadataParser.java \
             core/src/main/java/com/vxm/karaoke/core/YouTubeVideoIdParser.java \
             core/src/main/java/com/vxm/karaoke/core/SongQueue.java \
+            core/src/main/java/com/vxm/karaoke/core/SongItem.java \
             core/src/test/java/com/vxm/karaoke/core/SongMetadataParserTest.java \
             core/src/test/java/com/vxm/karaoke/core/YouTubeVideoIdParserTest.java \
-            core/src/test/java/com/vxm/karaoke/core/SongQueueTest.java
+            core/src/test/java/com/vxm/karaoke/core/SongQueueTest.java \
+            core/src/test/java/com/vxm/karaoke/core/SongItemTest.java
 
       - name: Run metadata parser tests
         run: java -cp build/core-java com.vxm.karaoke.core.SongMetadataParserTest
@@ -46,3 +48,6 @@ jobs:
 
       - name: Run waiting queue tests
         run: java -cp build/core-java com.vxm.karaoke.core.SongQueueTest
+
+      - name: Run song item model tests
+        run: java -cp build/core-java com.vxm.karaoke.core.SongItemTest
