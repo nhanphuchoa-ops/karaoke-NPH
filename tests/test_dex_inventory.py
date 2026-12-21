@@ -3,7 +3,9 @@ import sys
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "dex_inventory.py"
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "dex_inventory.py"
+REPOSITORY_APK = ROOT / "VXM-Karaoke-1.4.3-kitkat.apk"
 SPEC = importlib.util.spec_from_file_location("dex_inventory", SCRIPT)
 assert SPEC and SPEC.loader
 module = importlib.util.module_from_spec(SPEC)
@@ -23,7 +25,7 @@ class DexInventoryTests(unittest.TestCase):
             module.uleb128(bytes([0x80]), 0)
 
     def test_modified_utf8_null_and_surrogate_pair(self):
-        self.assertEqual(module.decode_mutf8(b"A\xc0\x80B"), "A\x00B")
+        self.assertEqual(module.decode_mutf8(b"A\\xc0\\x80B"), "A\\x00B")
         self.assertEqual(module.decode_mutf8(bytes.fromhex("eda0bdedb880")), "😀")
 
     def test_instruction_widths(self):
@@ -33,6 +35,21 @@ class DexInventoryTests(unittest.TestCase):
         self.assertEqual(module.DexFile._instruction_width(0x18), 5)
         self.assertEqual(module.DexFile._instruction_width(0x6E), 3)
         self.assertEqual(module.DexFile._instruction_width(0xFA), 4)
+
+    @unittest.skipUnless(REPOSITORY_APK.is_file(), "repository APK is not present")
+    def test_repository_apk_contains_main_activity_in_primary_dex(self):
+        report = module.inspect_apk(
+            REPOSITORY_APK,
+            "Lcom/vxm/karaoke/MainActivity;",
+            include_code_refs=False,
+        )
+        self.assertEqual([item["name"] for item in report["dex_files"]], ["classes.dex", "classes2.dex"])
+        self.assertTrue(report["dex_files"][0]["target_class_found"])
+        self.assertFalse(report["dex_files"][1]["target_class_found"])
+        activity = report["dex_files"][0]["target_classes"][0]
+        method_names = {item["name"] for item in activity["direct_methods"] + activity["virtual_methods"]}
+        self.assertIn("onCreate", method_names)
+        self.assertIn("onDestroy", method_names)
 
 
 if __name__ == "__main__":
