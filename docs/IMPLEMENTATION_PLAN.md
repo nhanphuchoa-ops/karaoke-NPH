@@ -57,18 +57,20 @@ Retain the original remote HTML and app resources as reference. Changes should b
 2. Preserve and index recovered classes, callback classes, resources and native libraries from the correct reference binary.
 3. Reconstruct the TV keyboard, D-pad navigation, search-result cards and verified queue-button mapping.
 4. Reconstruct the hybrid YouTube search flow (direct URL parsing, YouTube HTML results, then Data API fallback) as documented in `YOUTUBE_SEARCH_PIPELINE.md`.
-5. Reconstruct a reproducible Android source project with a documented API 19-compatible toolchain.
-6. Build a minimal API 19 validation APK before restoring the full features.
-7. Restore playback, queue, remote server and tone/scoring behavior without removing original capabilities.
-8. Implement secondary-display routing only if HDMI testing on the target devices requires it.
-9. Run feature parity tests and hardware tests on RK3128 and H3.
-10. Create a release APK only after signing, installation and playback validation are resolved.
+5. Reconstruct reusable, framework-independent Java core components from the verified DEX behavior (starting with the tone/key metadata parser).
+6. Reconstruct a reproducible Android source project with a documented API 19-compatible toolchain.
+7. Build a minimal API 19 validation APK before restoring the full features.
+8. Restore playback, queue, remote server and tone/scoring behavior without removing original capabilities.
+9. Implement secondary-display routing only if HDMI testing on the target devices requires it.
+10. Run feature parity tests and hardware tests on RK3128 and H3.
+11. Create a release APK only after signing, installation and playback validation are resolved.
 
 ## Current status and limitations
 
 - The repository/CI artifact was downloaded and extracted successfully. It contains the JADX Java and APKTool Smali outputs for the repository APK; JADX finished with 24 errors and exit code 3. That APK is not identical to the supplied reference APK.
 - The uploaded APK SHA-256 is `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`. Its `classes.dex` SHA-256 is `57f25b0773a75a0b6a0865ac07d3ce4ed9cfede656bbb3ee9e1f2d9a5e35d5ba`; `classes2.dex` matches the repository APK. The repository candidate's primary DEX differs. Do not substitute the CI Java output for the supplied primary DEX.
 - A read-only DEX inventory of the supplied APK has now confirmed 3,183 class definitions across the two DEX files. `LW0/G;` has 31 fields and 19 methods; its strings and method-call references establish the TV search keyboard, focus navigation, queue display and Play/Priority/Delete controls. The inventory tool is `scripts/dex_inventory.py`; its parser primitive tests pass. This is not yet a complete source decompilation.
-- The CI workflow now runs the DEX inventory tests and uploads `reference-apk-comparison.txt` as a separate artifact file as well as preserving it inside the TAR.GZ report tree. This makes future inspection easier without changing the APK.
+- The CI workflow now runs the DEX inventory tests, inventories the repository APK's `MainActivity` and uploads `reference-apk-comparison.txt` as a separate artifact file as well as preserving it inside the TAR.GZ report tree. This makes future inspection easier without changing the APK.
+- A framework-independent Java `SongMetadataParser` has been reconstructed from the supplied DEX patterns for female/male vocal tone, duet and musical key tags. It compiles against the Java 8 API surface and its 6 standalone tests pass in GitHub Actions. It is not yet connected to an Android application module.
 - The app validates its signing-certificate digest at startup. A release signed with a different key will fail that check unless the original signing key is available or a deliberate, documented integrity-check strategy is chosen. The original private signing keystore is not present in the APK.
 - No new APK has been built or tested on physical hardware yet.
