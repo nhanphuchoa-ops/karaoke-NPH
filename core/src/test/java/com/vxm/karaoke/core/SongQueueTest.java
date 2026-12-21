@@ -75,6 +75,7 @@ public final class SongQueueTest {
         assertEquals(2, queue.size(), "one item promoted");
         queue.advance();
         queue.advance();
+        queue.advance();
         assertEquals(null, queue.getCurrent(), "current cleared after final song");
         assertEquals(0, queue.size(), "queue empty");
     }
