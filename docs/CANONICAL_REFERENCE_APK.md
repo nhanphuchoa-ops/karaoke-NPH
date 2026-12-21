@@ -71,3 +71,21 @@ The primary `classes.dex` and binary manifest differ. `classes2.dex`, `assets/re
 The manifest confirms that the supplied binary declares API 19 as its minimum SDK and packages ARMv7 native libraries. This is evidence of declared compatibility, not proof that every feature works on every Android 4.4 firmware or that every RK3128/H3 decoder and HDMI path is functional. Each device still needs installation, playback, remote, audio and HDMI tests.
 
 This report was produced by inspecting the actual uploaded APK bytes and its binary Android manifest.
+
+## Application-specific DEX inventory
+
+A read-only inspection of the exact canonical APK's DEX class tables reports:
+
+| DEX / class | Class definitions or members |
+|---|---|
+| `classes.dex` | 2,510 class definitions |
+| `classes2.dex` | 673 class definitions |
+| `Lcom/vxm/karaoke/MainActivity;` | 32 fields, 29 methods |
+| `Lcom/vxm/karaoke/SecureApplication;` | 3 methods |
+| `LW0/G;` | 31 fields, 19 methods |
+| `LW0/t;` | 5 fields, 1 constructor |
+| `LW0/A;`, `LW0/C;`, `LW0/D;`, `LW0/i;` | Worker and UI callback classes associated with TV search and queue controls |
+
+The total is 3,183 class definitions. The custom TV UI class `LW0/G;` is present in the canonical primary DEX. This class was not present in the repository candidate primary DEX decompiled by the earlier CI workflow.
+
+This inventory establishes class and member structure; it is not a full Java/Smali method-body decompilation. The exact reference source still requires a DEX decompiler run against these exact APK bytes.
