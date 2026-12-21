@@ -61,13 +61,13 @@ public final class SongQueue<T> {
      * ƯU TIÊN: move the selected pending song to the front of the waiting list.
      */
     public synchronized boolean prioritize(String queueItemId) {
-        if (videoId == null) {
+        if (queueItemId == null) {
             return false;
         }
         boolean moved = false;
         for (int index = 0; index < pending.size(); index++) {
             T item = pending.get(index);
-            if (videoId.equals(idProvider.getId(item))) {
+            if (queueItemId.equals(idProvider.getId(item))) {
                 pending.add(0, pending.remove(index));
                 moved = true;
             }
@@ -79,14 +79,14 @@ public final class SongQueue<T> {
      * XÓA: remove every pending entry whose ID matches the selected video ID.
      */
     public synchronized int remove(String queueItemId) {
-        if (videoId == null) {
+        if (queueItemId == null) {
             return 0;
         }
         int removed = 0;
         Iterator<T> iterator = pending.iterator();
         while (iterator.hasNext()) {
             T item = iterator.next();
-            if (videoId.equals(idProvider.getId(item))) {
+            if (queueItemId.equals(idProvider.getId(item))) {
                 iterator.remove();
                 removed++;
             }
