@@ -106,3 +106,30 @@ python3 scripts/dex_inventory.py path/to/reference.apk --class 'Lcom/vxm/karaoke
 ```
 
 The tool reads the APK and writes reports only; it never modifies the APK.
+
+
+## Verified queue-button semantics from supplied primary DEX
+
+A second instruction-level pass confirmed the packed-switch targets and the order in which the label and callback arrays are paired. This resolves the exact action mapping:
+
+| Visible TV button | Callback value | MainActivity method | State operation |
+|---|---:|---|---|
+| `PHÁT` | 0 | `h(String)` | Find the selected pending song, remove it from the waiting list, assign it as the current song, then call `j()` to apply playback. |
+| `ƯU TIÊN` | 1 | `i(String)` | Move the selected pending song to index 0 of the waiting list, then call `j()` to refresh/preload state. |
+| `XÓA` | 2 | `l(String)` | Remove pending entries matching the selected video ID using `removeIf`, then call `j()`. |
+
+Evidence chain:
+1. `LW0/G;.p(ArrayList)` creates the text labels in the visible order `PHÁT`, `ƯU TIÊN`, `XÓA`.
+2. It constructs three `LW0/D` Runnable callbacks with action values 0, 1 and 2, stores them into a Runnable array at matching indexes, and pairs each label and callback by the same loop index when creating its button.
+3. `LW0/D.run()` reads its action field and uses a packed-switch: case 0 targets the block calling `MainActivity.h(String)`; case 1 targets `MainActivity.i(String)`; the default/case 2 block calls `MainActivity.l(String)`.
+4. The actual supplied `MainActivity` DEX method bodies confirm that `h(String)` writes the selected song into the queue's current-song field and removes it from pending; `i(String)` removes and inserts the selected item at index 0; `l(String)` invokes `removeIf` with a predicate constructed using the selected ID.
+
+## Current / waiting queue lifecycle
+
+The queue model is `A.j` in the DEX:
+- One field stores the current song; another stores the waiting `ArrayList`.
+- `MainActivity.a(LW0/t;)` sets current when current is null; otherwise it appends the new song to the waiting list.
+- `A.j.E()` assigns current to the first waiting item (or null if empty) and removes that item from the list.
+- A playback callback invokes `A.j.E()` and then `MainActivity.j()`, connecting the waiting list to automatic next-song playback.
+
+The standalone reconstruction of these state operations is in `core/src/main/java/com/vxm/karaoke/core/SongQueue.java`. See `docs/QUEUE_BEHAVIOR.md`.
