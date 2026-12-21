@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "core/**"
+      - "scripts/**"
+      - "tests/**"
       - ".github/workflows/core-java-tests.yml"
   pull_request:
     paths:
@@ -53,6 +55,10 @@ jobs:
 
       - name: Run waiting queue tests
         run: java -cp build/core-java com.vxm.karaoke.core.SongQueueTest
+
+
+      - name: Run repository Python analysis tests
+        run: python3 -m unittest discover -s tests -v
 
       - name: Run song item model tests
         run: java -cp build/core-java com.vxm.karaoke.core.SongItemTest
