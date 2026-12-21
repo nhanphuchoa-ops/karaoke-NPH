@@ -116,7 +116,7 @@ A second instruction-level pass confirmed the packed-switch targets and the orde
 |---|---:|---|---|
 | `PHÁT` | 0 | `h(String)` | Find the selected pending song, remove it from the waiting list, assign it as the current song, then call `j()` to apply playback. |
 | `ƯU TIÊN` | 1 | `i(String)` | Move the selected pending song to index 0 of the waiting list, then call `j()` to refresh/preload state. |
-| `XÓA` | 2 | `l(String)` | Remove pending entries matching the selected video ID using `removeIf`, then call `j()`. |
+| `XÓA` | 2 | `l(String)` | Remove pending entries matching the selected song's unique queue-item UUID using `removeIf`, then call `j()`. |
 
 Evidence chain:
 1. `LW0/G;.p(ArrayList)` creates the text labels in the visible order `PHÁT`, `ƯU TIÊN`, `XÓA`.
