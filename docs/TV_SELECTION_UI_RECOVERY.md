@@ -58,7 +58,34 @@ Other observed integration points:
 - `LW0/A.run()` reads the search text, trims it, updates a “Đang tìm karaoke” status, dispatches background work and later interacts with the activity/UI.
 - `LW0/C.onClick()` adds a `LW0/t` song item through `MainActivity.a(LW0/t;)`.
 - `LW0/E.onKey()` and `LW0/F.onFocusChange()` call back into `LW0/G;` to update focus/selection state.
-- `LW0/D.run()` dispatches to three activity methods (`l(String)`, `i(String)`, `h(String)`) from the queue row actions. The exact mapping from each displayed button to each obfuscated action branch remains to be verified before reimplementation.
+- `LW0/D.run()` reads an action index and dispatches through a packed-switch to `MainActivity.h(String)`, `i(String)` or `l(String)`. The queue renderer creates the visible labels and callback objects in corresponding order, so the button-to-method mapping can be traced.
+
+### Verified button-to-action mapping
+
+The instruction stream in `LW0/G;.p(ArrayList)` creates the label array in this order: `PHÁT`, `ƯU TIÊN`, `XÓA`. It creates three `LW0/D` callback objects with action values 0, 1 and 2, then iterates both arrays by the same index when creating the buttons.
+
+The `packed-switch` inside `LW0/D.run()` resolves those action values as follows:
+
+| TV button | Callback action | MainActivity method | Direct behavior observed in the method |
+|---|---:|---|---|
+| `PHÁT` | 0 | `h(String)` | Finds a matching queue entry, removes it, then calls `j()` to refresh/process playback. |
+| `ƯU TIÊN` | 1 | `i(String)` | Finds a matching queue entry, removes it and inserts it at index 0, then calls `j()`. |
+| `XÓA` | 2 (switch default) | `l(String)` | Uses `removeIf` with a predicate carrying the selected string, then calls `j()`. |
+
+This mapping is derived from the button-label array, callback action values, packed-switch targets and the called MainActivity methods. It is stronger than inferring behavior from the Vietnamese labels alone.
+
+### Search and result selection flow
+
+The supplied DEX also exposes the adjacent search pipeline:
+
+1. `LW0/A.run()` reads and trims the TV search field.
+2. The activity has `MainActivity.t(String)`, which validates and extracts IDs from supported YouTube URL forms (including youtu.be, youtube.com watch URLs, /shorts/ and /embed/ paths). A valid direct video link is converted into a `LW0/t` item and passed to `MainActivity.a(LW0/t)`.
+3. The same search runnable also dispatches a background worker, `LW0/i`, which calls `android.support.v4.media.session.b.w(String,String)` to obtain a JSON array, then posts a UI callback with `runOnUiThread`.
+4. `LB0/c.run()` consumes JSON result fields `id`, `title`, `channel`, `len`, `nam`, `nu` and `ca`; it constructs `LW0/t` song objects and builds selectable result cards using `LW0/G;.n(LW0/t,String)`.
+5. Each result card gets an `LW0/C` click listener. `LW0/C.onClick()` passes the selected song to `MainActivity.a(LW0/t)`, which appends it to the queue and refreshes the UI/playback state.
+6. The result callback handles an empty result set with `Không tìm thấy bài` and shows the guidance `Chọn bài để thêm vào hàng chờ`.
+
+The full request implementation behind the obfuscated helper `b.w(String,String)` still needs dedicated inspection before its network endpoint, API-key handling, paging and error behavior are documented.
 
 ## Engineering implications
 
