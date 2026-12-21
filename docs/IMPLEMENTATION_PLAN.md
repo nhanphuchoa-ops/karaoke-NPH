@@ -39,7 +39,7 @@ The app's server handler is `W0.o`. It starts on port 8686 with an ephemeral-por
 
 ### 5. User interface and assets
 
-The supplied APK defines `LW0/G;`, the TV song-selection/queue UI. It is constructed from `MainActivity.onCreate()`; queue updates flow through `MainActivity.s()` into `LW0/G;.p(ArrayList)`. The class contains an on-screen keyboard, focus/key handling, queue cards and Play/Priority/Delete controls. Further evidence is in `TV_SELECTION_UI_RECOVERY.md`.
+The supplied APK defines `LW0/G;`, the TV song-selection/queue UI. It is constructed from `MainActivity.onCreate()`; queue updates flow through `MainActivity.s()` into `LW0/G;.p(ArrayList)`. The class contains an on-screen keyboard, focus/key handling, queue cards and Play/Priority/Delete controls. The verified queue-button callback mapping and current-song transitions are documented in `TV_SELECTION_UI_RECOVERY.md`.
 
 Retain the original remote HTML and app resources as reference. Changes should be additive and should not break the phone remote or TV interface.
 
@@ -53,24 +53,25 @@ Retain the original remote HTML and app resources as reference. Changes should b
 
 ## Work sequence
 
-1. Complete a full Smali/JADX decompilation of the exact supplied APK's `classes.dex`; the DEX inventory is only an evidence/indexing tool.
+1. Complete a full Smali/JADX decompilation of the exact supplied APK's `classes.dex`; the DEX inventory is an evidence/indexing tool, not a source decompiler.
 2. Preserve and index recovered classes, callback classes, resources and native libraries from the correct reference binary.
-3. Reconstruct the TV keyboard, D-pad navigation, search-result cards and verified queue-button mapping.
+3. Reconstruct the TV keyboard, D-pad navigation, search-result cards and the verified queue action callbacks.
 4. Reconstruct the hybrid YouTube search flow (direct URL parsing, YouTube HTML results, then Data API fallback) as documented in `YOUTUBE_SEARCH_PIPELINE.md`.
-5. Reconstruct reusable, framework-independent Java core components from the verified DEX behavior (starting with the tone/key metadata parser).
+5. Finish framework-independent Java core components based on confirmed DEX behavior.
 6. Reconstruct a reproducible Android source project with a documented API 19-compatible toolchain.
 7. Build a minimal API 19 validation APK before restoring the full features.
-8. Restore playback, queue, remote server and tone/scoring behavior without removing original capabilities.
+8. Integrate tested core components with Android UI, search workers, local remote server and Media3 playback.
 9. Implement secondary-display routing only if HDMI testing on the target devices requires it.
 10. Run feature parity tests and hardware tests on RK3128 and H3.
-11. Create a release APK only after signing, installation and playback validation are resolved.
+11. Resolve signing and installation strategy before creating a release APK.
 
 ## Current status and limitations
 
-- The repository/CI artifact was downloaded and extracted successfully. It contains the JADX Java and APKTool Smali outputs for the repository APK; JADX finished with 24 errors and exit code 3. That APK is not identical to the supplied reference APK.
+- The repository/CI artifact was downloaded and extracted successfully. It contains JADX Java and APKTool Smali outputs for the repository APK; JADX finished with 24 errors and exit code 3. That APK is not identical to the supplied reference APK.
 - The uploaded APK SHA-256 is `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`. Its `classes.dex` SHA-256 is `57f25b0773a75a0b6a0865ac07d3ce4ed9cfede656bbb3ee9e1f2d9a5e35d5ba`; `classes2.dex` matches the repository APK. The repository candidate's primary DEX differs. Do not substitute the CI Java output for the supplied primary DEX.
-- A read-only DEX inventory of the supplied APK has now confirmed 3,183 class definitions across the two DEX files. `LW0/G;` has 31 fields and 19 methods; its strings and method-call references establish the TV search keyboard, focus navigation, queue display and Play/Priority/Delete controls. The inventory tool is `scripts/dex_inventory.py`; its parser primitive tests pass. This is not yet a complete source decompilation.
-- The CI workflow now runs the DEX inventory tests, inventories the repository APK's `MainActivity` and uploads `reference-apk-comparison.txt` as a separate artifact file as well as preserving it inside the TAR.GZ report tree. This makes future inspection easier without changing the APK.
-- A framework-independent Java `SongMetadataParser` has been reconstructed from the supplied DEX patterns for female/male vocal tone, duet and musical key tags. It compiles against the Java 8 API surface and its 6 standalone tests pass in GitHub Actions. It is not yet connected to an Android application module.
+- A read-only DEX inventory of the supplied APK confirmed 3,183 class definitions across the two DEX files. `LW0/G;` has 31 fields and 19 methods; its strings and method-call references establish the TV search keyboard, focus navigation, queue display and Play/Priority/Delete controls. The inventory tool is `scripts/dex_inventory.py`; the parser tests and repository-APK integration test pass. This is not a complete source decompilation.
+- The TV queue callback mapping has been traced to its actual DEX switch: PHÁT sets the selected waiting item as current; ƯU TIÊN moves it to index zero; XÓA removes the matching pending item. Queue completion advances the first waiting item into current.
+- Three framework-independent Java components have been reconstructed: `SongMetadataParser`, `YouTubeVideoIdParser` and `SongQueue`. They compile against the Java 8 API surface using `javac --release 8`. GitHub Actions reports 6 metadata tests, 12 YouTube URL parser tests and 7 queue tests passing (25 core tests in total). They are not yet integrated into an Android application module.
+- The CI workflow runs DEX inventory tests, inventories the repository APK's `MainActivity`, and uploads `reference-apk-comparison.txt` as both a standalone artifact file and inside the TAR.GZ report tree.
 - The app validates its signing-certificate digest at startup. A release signed with a different key will fail that check unless the original signing key is available or a deliberate, documented integrity-check strategy is chosen. The original private signing keystore is not present in the APK.
 - No new APK has been built or tested on physical hardware yet.
