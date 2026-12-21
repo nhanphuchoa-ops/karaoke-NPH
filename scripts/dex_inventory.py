@@ -36,6 +36,13 @@ def uleb128(data: bytes, offset: int) -> tuple[int, int]:
         shift += 7
 
 
+def decode_mutf8(raw: bytes) -> str:
+    """Decode a DEX modified-UTF-8 payload, including surrogate pairs."""
+    raw = raw.replace(b"\xc0\x80", b"\x00")
+    decoded = raw.decode("utf-8", errors="surrogatepass")
+    return decoded.encode("utf-16-le", errors="surrogatepass").decode("utf-16-le", errors="replace")
+
+
 def access_names(flags: int, kind: str) -> list[str]:
     common = [
         (0x0001, "public"), (0x0002, "private"), (0x0004, "protected"),
@@ -102,8 +109,7 @@ class DexFile:
         end = self.data.find(b"\0", pos)
         if end < 0:
             raise DexFormatError(f"{self.name}: unterminated string_data_item {index}")
-        raw = self.data[pos:end].replace(b"\xc0\x80", b"\x00")
-        return raw.decode("utf-8", errors="replace")
+        return decode_mutf8(self.data[pos:end])
 
     def _read_type(self, index: int) -> str:
         string_index = struct.unpack_from("<I", self.data, self.type_off + index * 4)[0]
