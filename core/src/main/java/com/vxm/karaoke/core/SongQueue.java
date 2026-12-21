@@ -9,7 +9,8 @@ import java.util.List;
  * Thread-safe current-song plus waiting-queue model reconstructed from the APK.
  *
  * The original app stores the currently playing song separately from the
- * pending ArrayList. All operations are synchronized on the queue object.
+ * pending ArrayList. Queue actions identify an entry by its unique UUID, not
+ * by the YouTube video ID. All operations are synchronized on this object.
  */
 public final class SongQueue<T> {
     public interface IdProvider<T> {
@@ -42,7 +43,7 @@ public final class SongQueue<T> {
 
     /**
      * PHÁT: remove the selected pending song and make it the current song.
-     * If the ID is not found, the current song is left unchanged.
+     * If the queue-item UUID is not found, the current song is left unchanged.
      */
     public synchronized T playNow(String queueItemId) {
         if (queueItemId == null) {
@@ -76,7 +77,7 @@ public final class SongQueue<T> {
     }
 
     /**
-     * XÓA: remove every pending entry whose ID matches the selected video ID.
+     * XÓA: remove every pending entry whose queue-item UUID matches the selected entry.
      */
     public synchronized int remove(String queueItemId) {
         if (queueItemId == null) {
