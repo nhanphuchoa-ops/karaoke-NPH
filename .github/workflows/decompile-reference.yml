@@ -40,7 +40,7 @@ jobs:
       - name: Verify repository APK candidate
         run: |
           test -s VXM-Karaoke-1.4.3-kitkat.apk
-          sha256sum VXM-Karaoke-1.4.3-kitkat.apk | tee reference-sha256.txt
+          sha256sum VXM-Karaoke-1.4.3-kitkat.apk | tee repository-candidate-sha256.txt
           unzip -t VXM-Karaoke-1.4.3-kitkat.apk
 
       - name: Inventory repository APK candidate main activity
@@ -53,7 +53,7 @@ jobs:
 
       - name: Compare repository APK candidate with canonical supplied reference
         run: |
-          python3 scripts/compare_reference_apk.py VXM-Karaoke-1.4.3-kitkat.apk | tee reference-apk-comparison.txt
+          python3 scripts/compare_reference_apk.py VXM-Karaoke-1.4.3-kitkat.apk | tee repository-candidate-apk-comparison.txt
 
 
       - name: Verify repository APK contains ARMv7 native libraries
@@ -96,8 +96,8 @@ jobs:
         if: always()
         run: |
           mkdir -p output/reports
-          cp reference-sha256.txt output/reports/ 2>/dev/null || true
-          cp reference-apk-comparison.txt output/reports/ 2>/dev/null || true
+          cp repository-candidate-sha256.txt output/reports/ 2>/dev/null || true
+          cp repository-candidate-apk-comparison.txt output/reports/ 2>/dev/null || true
           java -jar /tmp/apktool.jar --version > output/reports/apktool-version.txt 2>&1 || true
           find output -type f | sort > output/reports/file-index.txt || true
           du -sh output/apktool output/jadx > output/reports/output-sizes.txt 2>&1 || true
@@ -110,15 +110,15 @@ jobs:
           echo "=== Decoded file counts ==="
           find output/apktool -type f | wc -l
           find output/jadx -type f | wc -l
-          echo "=== Reference comparison summary ==="
-          grep -E '^(Whole APK identical|MATCH|DIFFER|MISSING|SUMMARY|DEX RESULT)' output/reports/reference-apk-comparison.txt || true
+          echo "=== Repository candidate comparison summary ==="
+          grep -E '^(Whole APK identical|MATCH|DIFFER|MISSING|SUMMARY|DEX RESULT)' output/reports/repository-candidate-apk-comparison.txt || true
 
       - name: Package decoded output without case-collision loss
         if: always()
         run: |
           if [ -d output ]; then
-            tar -czf karaoke-nph-decompiled-reference.tar.gz -C output .
-            sha256sum karaoke-nph-decompiled-reference.tar.gz > karaoke-nph-decompiled-reference.tar.gz.sha256
+            tar -czf karaoke-nph-repository-candidate-decompiled.tar.gz -C output .
+            sha256sum karaoke-nph-repository-candidate-decompiled.tar.gz > karaoke-nph-repository-candidate-decompiled.tar.gz.sha256
           fi
 
       - name: Upload candidate decompilation and comparison report
@@ -127,8 +127,8 @@ jobs:
         with:
           name: karaoke-nph-repository-candidate-decompiled
           path: |
-            karaoke-nph-decompiled-reference.tar.gz
-            karaoke-nph-decompiled-reference.tar.gz.sha256
-            reference-apk-comparison.txt
+            karaoke-nph-repository-candidate-decompiled.tar.gz
+            karaoke-nph-repository-candidate-decompiled.tar.gz.sha256
+            repository-candidate-apk-comparison.txt
           if-no-files-found: warn
           retention-days: 14
