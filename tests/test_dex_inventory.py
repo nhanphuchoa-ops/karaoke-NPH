@@ -22,6 +22,10 @@ class DexInventoryTests(unittest.TestCase):
         with self.assertRaises(module.DexFormatError):
             module.uleb128(bytes([0x80]), 0)
 
+    def test_modified_utf8_null_and_surrogate_pair(self):
+        self.assertEqual(module.decode_mutf8(b"A\xc0\x80B"), "A\x00B")
+        self.assertEqual(module.decode_mutf8(bytes.fromhex("eda0bdedb880")), "😀")
+
     def test_instruction_widths(self):
         self.assertEqual(module.DexFile._instruction_width(0x00), 1)
         self.assertEqual(module.DexFile._instruction_width(0x1A), 2)
