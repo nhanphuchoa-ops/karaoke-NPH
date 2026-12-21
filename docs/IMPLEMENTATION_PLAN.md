@@ -46,7 +46,8 @@ Retain the original remote HTML and app resources as reference. Changes should b
 ## Hardware compatibility policy
 
 - First target: Android 4.4 / API 19 on 32-bit ARMv7.
-- Devices: Rockchip RK3128 and Allwinner H3.
+- Equal first-class hardware targets: Rockchip RK3128 and Allwinner H3. H3 requirements are detailed in `ALLWINNER_H3_TARGET.md`.
+- The first TV-box APK must include `armeabi-v7a`; ARM64-only builds are not acceptable.
 - Do not assume that two devices with ARMv7 CPUs expose the same hardware decoder, HDMI display behavior, TLS provider or vendor firmware APIs.
 - Use runtime capability detection and fallback behavior instead of hard-coded SoC assumptions.
 - Test playback, audio, HDMI output, phone remote and long-duration stability on each physical target.
@@ -62,7 +63,7 @@ Retain the original remote HTML and app resources as reference. Changes should b
 7. Build a minimal API 19 validation APK before restoring the full features.
 8. Integrate tested core components with Android UI, search workers, local remote server and Media3 playback.
 9. Implement secondary-display routing only if HDMI testing on the target devices requires it.
-10. Run feature parity tests and hardware tests on RK3128 and H3.
+10. Run the full feature-parity and hardware acceptance matrix independently on RK3128 and Allwinner H3, including ABI/JNI fallback, MediaCodec discovery, HDMI topology and long playback stability.
 11. Resolve signing and installation strategy before creating a release APK.
 
 ## Current status and limitations
@@ -74,4 +75,4 @@ Retain the original remote HTML and app resources as reference. Changes should b
 - Three framework-independent Java components have been reconstructed: `SongMetadataParser`, `YouTubeVideoIdParser`, `YouTubeSearchRequestBuilder`, `SongItem` and `SongQueue`. They compile against the Java 8 API surface using `javac --release 8`. GitHub Actions reports 6 metadata tests, 12 YouTube URL parser tests, 6 search URL builder tests, 8 queue tests and 6 song model tests passing (38 core tests in total). They are not yet integrated into an Android application module.
 - The CI workflow runs DEX inventory tests, inventories the repository APK's `MainActivity`, and uploads `reference-apk-comparison.txt` as both a standalone artifact file and inside the TAR.GZ report tree.
 - The app validates its signing-certificate digest at startup. A release signed with a different key will fail that check unless the original signing key is available or a deliberate, documented integrity-check strategy is chosen. The original private signing keystore is not present in the APK.
-- No new APK has been built or tested on physical hardware yet.
+- No new APK has been built or tested on physical hardware yet. Allwinner H3 and RK3128 are both explicit first-release targets; the repository currently documents and enforces the target requirements, but neither device can yet be claimed as physically validated.
