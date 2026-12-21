@@ -1,0 +1,38 @@
+name: Core Java tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/**"
+      - ".github/workflows/core-java-tests.yml"
+  pull_request:
+    paths:
+      - "core/**"
+      - ".github/workflows/core-java-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Compile core code against Java 8 API
+        run: |
+          mkdir -p build/core-java
+          javac --release 8 -d build/core-java \
+            core/src/main/java/com/vxm/karaoke/core/SongMetadataParser.java \
+            core/src/test/java/com/vxm/karaoke/core/SongMetadataParserTest.java
+
+      - name: Run core tests
+        run: java -cp build/core-java com.vxm.karaoke.core.SongMetadataParserTest
