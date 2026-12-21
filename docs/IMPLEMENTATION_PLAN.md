@@ -29,6 +29,10 @@ Package: `com.vxm.karaoke`. The supplied APK and repository candidate are distin
 
 The player wrapper `com.vxm.karaoke.b` creates the Media3 1.4.1 player and the associated player view. Pitch adjustment is handled by `PitchProcessor` and the optional native `libkaraokepitch.so`. The final dependency choices must continue to support API 19 or use a compatible fallback.
 
+### API 19 playback dependency guardrail
+
+Media3 1.4.1 is the compatibility-preserving playback baseline identified in the reference APK. The official release notes say Media3 1.3.0 raised minSdk to 19, while Media3 1.5.0 raised it to 21. Keep all Media3 modules pinned to 1.4.1 for the KitKat build unless a separately tested API 19-compatible alternative is introduced. See [ANDROID_19_MEDIA3_COMPATIBILITY.md](ANDROID_19_MEDIA3_COMPATIBILITY.md). This version choice still requires a transitive-dependency check and real-device playback tests.
+
 ### 3. Display routing
 
 The available decompiled call sites use DisplayManager for default-display refresh-rate and size information. They do not show a dedicated Presentation/secondary-display route. If HDMI must be selected as a separate display, implement and test an explicit output-routing layer rather than assuming the original APK already provides it.
