@@ -17,13 +17,13 @@ The recovered phone remote and server implementation demonstrate these existing 
 - Direct video-link addition.
 - Token-based phone-to-TV connection and disconnect/reconnect.
 
-No feature is to be removed just because it is inconvenient to reimplement. Where the original behavior cannot yet be recovered, mark it as unknown and investigate rather than silently omitting it.
+The supplied TV interface adds on-screen song search, a D-pad keyboard, queue cards and queue actions. Preserve the whole feature set. No feature is to be removed just because it is inconvenient to reimplement. Where the original behavior cannot yet be recovered, mark it as unknown and investigate rather than silently omitting it.
 
 ## Recovered architecture
 
 ### 1. Original application shell
 
-Package: `com.vxm.karaoke`. The CI APK manifest reports version `1.4.3-kitkat`, versionCode 113, minSdk 19 and targetSdk 34. The launcher activity is `MainActivity`; the application class is `SecureApplication`.
+Package: `com.vxm.karaoke`. The supplied APK and repository candidate are distinct binaries. The CI APK manifest reports version `1.4.3-kitkat`, versionCode 113, minSdk 19 and targetSdk 34. The launcher activity is `MainActivity`; the application class is `SecureApplication`.
 
 ### 2. Playback engine
 
@@ -39,6 +39,8 @@ The app's server handler is `W0.o`. It starts on port 8686 with an ephemeral-por
 
 ### 5. User interface and assets
 
+The supplied APK defines `LW0/G;`, the TV song-selection/queue UI. It is constructed from `MainActivity.onCreate()`; queue updates flow through `MainActivity.s()` into `LW0/G;.p(ArrayList)`. The class contains an on-screen keyboard, focus/key handling, queue cards and Play/Priority/Delete controls. Further evidence is in `TV_SELECTION_UI_RECOVERY.md`.
+
 Retain the original remote HTML and app resources as reference. Changes should be additive and should not break the phone remote or TV interface.
 
 ## Hardware compatibility policy
@@ -51,19 +53,21 @@ Retain the original remote HTML and app resources as reference. Changes should b
 
 ## Work sequence
 
-1. Decompile `classes.dex` from the conversation-upload APK itself; keep the matching `classes2.dex` and shared resources/native libraries as separately verified references.
-2. Preserve and index recovered Java, Smali, resources and native libraries.
-3. Reconstruct a reproducible source project with a documented toolchain.
-4. Build a minimal API 19 validation APK before restoring the full features.
-5. Restore playback, queue, remote server and tone/scoring behavior.
-6. Implement secondary-display routing if the physical hardware requires it.
-7. Run feature parity tests and hardware tests on RK3128 and H3.
-8. Create a release APK only after installation and playback validation.
+1. Finish decompiling the exact supplied APK's `classes.dex`, including `LW0/G;` and its callback classes.
+2. Preserve and index recovered Java, Smali, resources and native libraries from the correct reference binary.
+3. Trace the TV keyboard, D-pad navigation, search callbacks and the exact mapping of each queue action.
+4. Reconstruct a reproducible source project with a documented toolchain.
+5. Build a minimal API 19 validation APK before restoring the full features.
+6. Restore playback, queue, remote server and tone/scoring behavior.
+7. Implement secondary-display routing only if HDMI testing on the target devices requires it.
+8. Run feature parity tests and hardware tests on RK3128 and H3.
+9. Create a release APK only after installation and playback validation.
 
 ## Current status and limitations
 
-- The GitHub artifact was downloaded and extracted successfully. The archive contains 2,786 JADX Java files, 3,182 Smali files, decoded resources and reports. JADX finished with 24 errors and exit code 3; use Smali for cases where Java output is incomplete.
-- The repository currently contains reference APK/documentation/workflow material, not a complete reproducible Android Gradle source project. The conversation-upload APK includes the extra class `LW0/G;`, which implements a TV song-selection/queue UI and is absent from the repository APK's CI decompilation; recovering this class from the user's primary DEX is now a required task.
-- The APK uploaded in this conversation (SHA-256 `ea17de70…889f8d8`) differs from the APK used by the CI run (SHA-256 `a43ab3c9…d0fe72b`). Run #3 compared entries: `classes.dex` differs, `classes2.dex` matches, and the manifest differs; the remote page, resources table, and both ARM32/ARM64 native library pairs match. Use the supplied APK as the canonical reference and decompile its primary DEX directly. The CI Java output must not be substituted for that DEX.
-- The app validates its signing-certificate digest at startup. A release signed with a different key will fail that check unless the original signing key is available or a deliberate integrity-check strategy is chosen. The supplied and repository APKs have the same leaf certificate fingerprint, although their `CERT.RSA` blocks differ byte-for-byte.
+- The repository/CI artifact was downloaded and extracted successfully. It contains the JADX Java and APKTool Smali outputs for the repository APK; JADX finished with 24 errors and exit code 3. That APK is not identical to the supplied reference APK.
+- The uploaded APK SHA-256 is `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`. Its `classes.dex` SHA-256 is `57f25b0773a75a0b6a0865ac07d3ce4ed9cfede656bbb3ee9e1f2d9a5e35d5ba`; `classes2.dex` matches the repository APK. The repository candidate's primary DEX differs. Do not substitute the CI Java output for the supplied primary DEX.
+- A read-only DEX inventory of the supplied APK has now confirmed 3,183 class definitions across the two DEX files. `LW0/G;` has 31 fields and 19 methods; its strings and method-call references establish the TV search keyboard, focus navigation, queue display and Play/Priority/Delete controls. The inventory tool is `scripts/dex_inventory.py`; its parser primitive tests pass. This is not yet a complete source decompilation.
+- The CI workflow now runs the DEX inventory tests and uploads `reference-apk-comparison.txt` as a separate artifact file as well as preserving it inside the TAR.GZ report tree. This makes future inspection easier without changing the APK.
+- The app validates its signing-certificate digest at startup. A release signed with a different key will fail that check unless the original signing key is available or a deliberate, documented integrity-check strategy is chosen. The original private signing keystore is not present in the APK.
 - No new APK has been built or tested on physical hardware yet.
