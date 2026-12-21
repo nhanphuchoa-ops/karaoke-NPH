@@ -14,6 +14,9 @@ jobs:
       - name: Check out Karaoke NPH
         uses: actions/checkout@v4
 
+      - name: Test DEX inventory tool
+        run: python3 -m unittest discover -s tests -v
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
