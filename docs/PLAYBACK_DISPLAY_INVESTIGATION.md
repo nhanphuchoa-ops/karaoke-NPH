@@ -2,7 +2,7 @@
 
 ## Confirmed from decompiled output
 
-The recovered APK contains:
+The canonical reference DEX contains:
 
 - AndroidX Media3 ExoPlayer 1.4.1 classes and codec renderer utilities.
 - Android MediaCodec, MediaCodecList and MediaCodecInfo code.
@@ -10,7 +10,7 @@ The recovered APK contains:
 - SurfaceView and GLSurfaceView rendering components.
 - Native pitch-processing libraries for armeabi-v7a and arm64-v8a.
 
-The manifest decoded from the CI APK reports package `com.vxm.karaoke`, minSdk 19, targetSdk 34 and version `1.4.3-kitkat`.
+The manifest decoded from the canonical user-supplied APK (SHA-256 `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`) reports package `com.vxm.karaoke`, version `1.5.0` / versionCode `115`, minSdk 19, targetSdk 34 and compileSdk 34. The filename itself says `1.4.3-kitkat`; do not treat that as the manifest version. See [CANONICAL_REFERENCE_APK.md](CANONICAL_REFERENCE_APK.md).
 
 ## Playback pipeline
 
