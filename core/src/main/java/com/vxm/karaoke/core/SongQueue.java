@@ -44,13 +44,13 @@ public final class SongQueue<T> {
      * PHÁT: remove the selected pending song and make it the current song.
      * If the ID is not found, the current song is left unchanged.
      */
-    public synchronized T playNow(String videoId) {
-        if (videoId == null) {
+    public synchronized T playNow(String queueItemId) {
+        if (queueItemId == null) {
             return current;
         }
         for (int index = 0; index < pending.size(); index++) {
             T item = pending.get(index);
-            if (videoId.equals(idProvider.getId(item))) {
+            if (queueItemId.equals(idProvider.getId(item))) {
                 current = pending.remove(index);
             }
         }
@@ -60,7 +60,7 @@ public final class SongQueue<T> {
     /**
      * ƯU TIÊN: move the selected pending song to the front of the waiting list.
      */
-    public synchronized boolean prioritize(String videoId) {
+    public synchronized boolean prioritize(String queueItemId) {
         if (videoId == null) {
             return false;
         }
@@ -78,7 +78,7 @@ public final class SongQueue<T> {
     /**
      * XÓA: remove every pending entry whose ID matches the selected video ID.
      */
-    public synchronized int remove(String videoId) {
+    public synchronized int remove(String queueItemId) {
         if (videoId == null) {
             return 0;
         }
