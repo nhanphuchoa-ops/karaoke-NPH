@@ -63,6 +63,13 @@ jobs:
             --require-abi armeabi-v7a \
             --json output/reports/repository-apk-abi-inventory.json
 
+      - name: Verify repository APK manifest supports Android 4.4
+        run: |
+          python3 scripts/apk_manifest_inventory.py \
+            VXM-Karaoke-1.4.3-kitkat.apk \
+            --max-min-sdk 19 \
+            --json output/reports/repository-apk-manifest-inventory.json
+
       - name: Decode repository APK candidate resources and Smali with APKTool
         run: |
           java -jar /tmp/apktool.jar d \
