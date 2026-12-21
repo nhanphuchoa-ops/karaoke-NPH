@@ -1,4 +1,4 @@
-name: Decompile reference APK
+name: Decompile repository APK candidate
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check out Karaoke NPH
+      - name: Check out Karaoke NPH repository
         uses: actions/checkout@v4
 
       - name: Test DEX inventory tool
@@ -37,13 +37,13 @@ jobs:
             https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar \
             -o /tmp/apktool.jar
 
-      - name: Verify reference APK
+      - name: Verify repository APK candidate
         run: |
           test -s VXM-Karaoke-1.4.3-kitkat.apk
           sha256sum VXM-Karaoke-1.4.3-kitkat.apk | tee reference-sha256.txt
           unzip -t VXM-Karaoke-1.4.3-kitkat.apk
 
-      - name: Inventory repository APK main activity
+      - name: Inventory repository APK candidate main activity
         run: |
           mkdir -p output/reports
           python3 scripts/dex_inventory.py \
@@ -51,7 +51,7 @@ jobs:
             --class 'Lcom/vxm/karaoke/MainActivity;' \
             --json output/reports/repository-main-activity-inventory.json
 
-      - name: Compare repository APK with supplied reference
+      - name: Compare repository APK candidate with canonical supplied reference
         run: |
           python3 scripts/compare_reference_apk.py VXM-Karaoke-1.4.3-kitkat.apk | tee reference-apk-comparison.txt
 
@@ -63,14 +63,14 @@ jobs:
             --require-abi armeabi-v7a \
             --json output/reports/repository-apk-abi-inventory.json
 
-      - name: Decode resources and Smali with APKTool
+      - name: Decode repository APK candidate resources and Smali with APKTool
         run: |
           java -jar /tmp/apktool.jar d \
             VXM-Karaoke-1.4.3-kitkat.apk \
             -o output/apktool \
             --force
 
-      - name: Decompile DEX to Java with JADX (keep partial output)
+      - name: Decompile repository candidate DEX to Java with JADX (keep partial output)
         run: |
           JADX_BIN="$(find /tmp/jadx -type f -path '*/bin/jadx' | head -n 1)"
           test -n "$JADX_BIN"
@@ -114,11 +114,11 @@ jobs:
             sha256sum karaoke-nph-decompiled-reference.tar.gz > karaoke-nph-decompiled-reference.tar.gz.sha256
           fi
 
-      - name: Upload decoded project and comparison report
+      - name: Upload candidate decompilation and comparison report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: karaoke-nph-decompiled-reference
+          name: karaoke-nph-repository-candidate-decompiled
           path: |
             karaoke-nph-decompiled-reference.tar.gz
             karaoke-nph-decompiled-reference.tar.gz.sha256
