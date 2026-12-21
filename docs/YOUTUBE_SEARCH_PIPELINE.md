@@ -60,6 +60,16 @@ It reads the JSON `items` array and normalizes each result using:
 
 The API-key parameter is therefore a genuine dependency of the fallback route, not just a UI setting.
 
+## Reconstructed URL builder
+
+The pure Java helper `core/src/main/java/com/vxm/karaoke/core/YouTubeSearchRequestBuilder.java` now constructs the two URL forms independently:
+- HTML search URL using the Vietnamese locale and the encoded query plus ` karaoke`.
+- Data API v3 URL using `part=snippet`, `type=video`, `videoEmbeddable=true`, `maxResults=12`, `relevanceLanguage=vi`, the encoded query and the encoded caller-supplied key.
+
+The helper validates empty queries and missing API keys, uses UTF-8 URL encoding, and never stores or logs the API key. It is framework-independent and compiles against Java 8 APIs for future Android API 19 integration.
+
+Its GitHub Actions test runner covers Vietnamese query encoding, endpoint parameters, special characters in the API key, trimming and invalid input.
+
 ## TV result rendering
 
 The UI callback class `LB0/c.run()` handles the JSONArray from the worker. Its DEX references confirm that it:
