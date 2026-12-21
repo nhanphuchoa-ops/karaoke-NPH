@@ -95,7 +95,7 @@ jobs:
             sha256sum karaoke-nph-decompiled-reference.tar.gz > karaoke-nph-decompiled-reference.tar.gz.sha256
           fi
 
-      - name: Upload decoded project as workflow artifact
+      - name: Upload decoded project and comparison report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -103,5 +103,6 @@ jobs:
           path: |
             karaoke-nph-decompiled-reference.tar.gz
             karaoke-nph-decompiled-reference.tar.gz.sha256
+            reference-apk-comparison.txt
           if-no-files-found: warn
           retention-days: 14
