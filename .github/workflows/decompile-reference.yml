@@ -43,6 +43,14 @@ jobs:
           sha256sum VXM-Karaoke-1.4.3-kitkat.apk | tee reference-sha256.txt
           unzip -t VXM-Karaoke-1.4.3-kitkat.apk
 
+      - name: Inventory repository APK main activity
+        run: |
+          mkdir -p output/reports
+          python3 scripts/dex_inventory.py \
+            VXM-Karaoke-1.4.3-kitkat.apk \
+            --class 'Lcom/vxm/karaoke/MainActivity;' \
+            --json output/reports/repository-main-activity-inventory.json
+
       - name: Compare repository APK with supplied reference
         run: |
           python3 scripts/compare_reference_apk.py VXM-Karaoke-1.4.3-kitkat.apk | tee reference-apk-comparison.txt
