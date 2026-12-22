@@ -32,10 +32,12 @@ This record is based on photographs of the screen produced by the separate `Kara
 
 The diagnostic screen reported **42 Android codec entries**. Visible decoder examples include:
 
-- Allwinner vendor decoders: MJPEG, MPEG-1, MPEG-2, MPEG-4, Microsoft MPEG-4 v1/v2, DivX, Xvid, H.263/3GPP, RVG2, WMV1/WMV2, VC-1, VP6, AVC/H.264 and HEVC/H.265.
+- Allwinner vendor decoders visible across the supplied photos: MJPEG (`video/jpeg`), MPEG-1 (`video/mpeg1`), MPEG-2 (`video/mpeg2`), MPEG-4 (`video/mp4v-es`), Microsoft MPEG-4 v1/v2 (`video/x-ms-mpeg4v1`, `video/x-ms-mpeg4v2`), DivX (`video/divx`), Xvid (`video/xvid`), H.263/3GPP (`video/3gpp`), FLV1 (`video/flv1`), RVG2 (`video/rv-g2`), WMV1/WMV2, VC-1, VP6, AVC/H.264 (`video/avc`) and HEVC/H.265 (`video/hevc`).
 - Android/Google software decoders: MPEG-4, H.263/3GPP, VP8 and VP9.
 
 The photographed report shows decoder names and MIME types. It does **not** establish supported profiles, maximum resolution/frame rate, hardware acceleration for every format, or successful playback. Those require capability inspection and playback tests on this exact firmware.
+
+The later photograph makes the Microsoft MPEG-4 v1/v2, DivX, Xvid, H.263/3GPP and FLV1 entries directly visible. Several of those entries report color format `0x13`; the firmware often omits profile/level data. This remains codec enumeration evidence only.
 
 ## Interpretation and limits
 
