@@ -52,3 +52,11 @@ Ho so ST193: [docs/DEVICE_PROFILE_SUNCHIP_ST193.md](docs/DEVICE_PROFILE_SUNCHIP_
 6. Tiep tuc kiem thu RK3128 va H3 rieng biet.
 
 Chi gui APK khi da build va kiem tra duoc file artifact. Khong tuyen bo chuc nang nao hoat dong neu chua duoc thu tren thiet bi thuc te.
+
+
+## Patch 02 corrective build
+
+- The first touch-panel test APK was found to contain incorrectly encoded Dalvik instructions in `MainActivity.dispatchTouchEvent`; this could cause Dalvik verification failure during app startup on Android 4.4.
+- A corrective build now uses valid Dalvik instructions and keeps the original search/keyboard panel on the left and selected-song queue on the right.
+- The detailed corrective build record is [docs/PATCH_02_BYTECODE_FIX.md](docs/PATCH_02_BYTECODE_FIX.md).
+- The corrective test APK uses a newly generated test signing certificate because the prior temporary private test key was unavailable in the current build environment. It cannot update-install over the first Patch 02 copy; remove that test copy before installing the corrective build. Keep the original APK backed up.
