@@ -8,9 +8,9 @@ This is a small, separate diagnostic APK for the first hardware test on Android 
 - Available RAM.
 - Default display resolution and refresh rate.
 - Android display enumeration (to help identify whether HDMI appears as a separate display).
-- Video decoder names and MIME types exposed through Android `MediaCodecList`.
+- Video decoder names, MIME types, advertised profile/level values and color formats exposed through Android `MediaCodecList` (where the vendor firmware reports them).
 - Active network state.
-- Basic D-pad key delivery.
+- TV remote D-pad key delivery captured at the Activity dispatch level before child views can consume navigation keys.
 
 ## What it does not do
 
@@ -22,6 +22,6 @@ This diagnostic is not the Karaoke NPH application and does not play YouTube vid
 - targetSdk 28
 - Java 8 source compatibility
 - No external runtime libraries
-- Debug-signed APK from GitHub Actions
+- Debug-signed APK from GitHub Actions; current diagnostic build is 0.1.1
 
-Install on the RK3128 and Allwinner H3 boxes independently. Open the app, select “KIEM TRA LAI”, then take a photo of the diagnostic screen and share it with the development team. Please include the box label/model and Android version if visible.
+The first photographed physical test is a Sunchip ST193 running Android 4.4.2 / API 19. Its observed configuration and open tests are recorded in `../docs/DEVICE_PROFILE_SUNCHIP_ST193.md`. Install on the RK3128 and a separately confirmed Allwinner H3 box independently. Open the app, select “KIEM TRA LAI”, then take a photo of the diagnostic screen and share it with the development team. Please include the box label/model and Android version if visible.
