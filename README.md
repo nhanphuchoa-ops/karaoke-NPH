@@ -1,23 +1,52 @@
 # Karaoke NPH
 
-Du an ung dung Karaoke NPH, xay dung voi ma nguon co the chinh sua va phat trien lau dai.
+Du an Karaoke NPH duoc phat trien tiep tren chinh APK goc nguoi dung cung cap. Khong thay the bang mot ung dung karaoke viet lai tu dau.
 
-## Nguyen tac
+## Nen tang chinh thuc
 
-- APK nguoi dung cung cap la tai lieu tham chieu chinh; xac dinh bang SHA-256 trong `docs/CANONICAL_REFERENCE_APK.md`. Ten file co `1.4.3-kitkat` nhung manifest ben trong khai bao version `1.5.0` / versionCode `115`.
-- Khong tai su dung thu vien, ma nguon hoac cau hinh tu cac du an cu.
-- Luu ban trich xuat APK goc rieng de doi chieu; khong ghi de hay sua APK goc.
-- Phan tich va tai tao ma DEX thanh ma nguon co the bao tri; APK khong chua day du ma nguon goc, ten bien va chu thich co the khong khoi phuc duoc.
-- Uu tien Android 4.4 (KitKat) / API 19 va ARMv7.
-- Hai muc tieu TV Box ngang hang: Rockchip RK3128 va Allwinner H3. Ho so Sunchip ST193 duoc ghi rieng theo ket qua kiem tra thuc te; chua khang dinh ST193 dung SoC H3.
+- File goc: `VXM-Karaoke-1.4.3-kitkat_01(1).apk`
+- SHA-256: `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`
+- Package: `com.vxm.karaoke`
+- Manifest: versionName `1.5.0`, versionCode `115`, minSdk `19`, targetSdk `34`
+- APK goc duoc giu bat bien; moi ban sua doi phai co artifact rieng va bang thay doi ro rang.
 
-## Ke hoach
+**Khong duoc dung APK `VXM-Karaoke-1.4.3-kitkat.apk` o thu muc goc repository lam ban thay the.** SHA-256 cua file repository la `a43ab3c97e3bfb97ce292a988f2d943a14122951dde1e3c3e6621d740d0fe72b`; primary `classes.dex` va AndroidManifest khac file goc nguoi dung cung cap.
 
-1. Kiem ke va phan tich dung APK tham chieu theo SHA-256, khong chi dua vao ten file.
-2. Xac dinh giao thuc ket noi, phat video, hang cho va giao dien remote.
-3. Xay dung ma nguon doc lap, co tai lieu va cau hinh ro rang.
-4. Kiem thu tren Android 4.4 truoc khi mo rong.
+## Nguyen tac phat trien
+
+1. Phan tich va chinh sua tren dung binary goc co SHA-256 o tren.
+2. Uu tien patch nho, bo sung chuc nang, giu package va luong hoat dong goc.
+3. Khong bo chuc nang goc: YouTube search, player, queue, phone remote, tone/pitch, scoring/reactions, D-pad TV UI, va cac luong ket noi.
+4. Chi sua giao dien, thao tac dang ky/thanh toan, dia chi IP, ban phim, thoi gian an overlay, chat luong phat va HDMI theo yeu cau cu the cua nguoi dung.
+5. Moi thay doi phai co kiem tra tuong ung va co the doi chieu voi APK goc.
+6. Khong tao them app karaoke doc lap lam nhanh phat trien chinh. Thu nghiem Device Check chi la cong cu chan doan phan cung.
+7. Khong tuy tien thay doi hoac xoa kiem tra chu ky; phai giai quyet co chu dich vi app co certificate check khi khoi dong.
+
+## Muc tieu thiet bi
+
+- Android 4.4 / API 19, ARMv7, ABI `armeabi-v7a`.
+- Rockchip RK3128.
+- Allwinner H3.
+- Sunchip ST193 da duoc kiem tra: Android 4.4.2 / API 19, ARMv7, hardware string `sun8i`. Chua du du lieu de ket luan chip chinh xac la H3.
+
+Ho so ST193: [docs/DEVICE_PROFILE_SUNCHIP_ST193.md](docs/DEVICE_PROFILE_SUNCHIP_ST193.md).
 
 ## Trang thai
 
-Dang tai tao ma nguon Karaoke tu APK tham chieu. Phan Java core da co kiem thu. APK Device Check 0.1.0 da cai va chay tren Sunchip ST193 (Android 4.4.2 / API 19 / ARMv7); ho so phan cung duoc luu tai `docs/DEVICE_PROFILE_SUNCHIP_ST193.md`. Chua co APK Karaoke day du moi duoc build; phat video, HDMI va D-pad tren ST193 van can kiem thu.
+- APK goc da duoc xac dinh bang SHA-256 va manifest.
+- DEX inventory cua dung APK goc da xac nhan 3,183 class definitions, TV UI `LW0/G;`, queue model `LW0/t;`, va MainActivity.
+- Phone remote server va cac endpoint goc da duoc ghi tai [docs/REMOTE_PROTOCOL.md](docs/REMOTE_PROTOCOL.md).
+- Core Java (phan parse YouTube va queue) da co bo test doc lap; se duoc tich hop vao ban goc co kiem soat, khong phai thay the APK.
+- Device Check da chay tren ST193.
+- Karaoke prototype doc lap 0.1/0.2 chi la thu nghiem ky thuat, khong phai nen tang chinh va khong nen tiep tuc dau tu them.
+
+## Quy trinh tiep theo
+
+1. Decompile dung APK goc, dac biet primary `classes.dex`; khong su dung decompile cua file repository khac SHA.
+2. Doi chieu bytecode voi DEX inventory va xac nhan class/method se sua.
+3. Tao patch Smali/JADX co pham vi nho tren APK goc.
+4. Build, apksigner/zipalign va kiem tra minSdk/ABI.
+5. Kiem tra certificate verifier, cai dat song song hoac cap nhat co chu dich, roi thu tren ST193.
+6. Tiep tuc kiem thu RK3128 va H3 rieng biet.
+
+Chi gui APK khi da build va kiem tra duoc file artifact. Khong tuyen bo chuc nang nao hoat dong neu chua duoc thu tren thiet bi thuc te.
