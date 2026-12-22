@@ -1,38 +1,14 @@
-# Karaoke NPH — Prototype 0.2.0
+# Archived exploratory prototype — not the product baseline
 
-This is an installable development APK, separate from the Device Check utility and separate from the original immutable APK.
+**This folder is not the main Karaoke NPH application. Do not continue feature work here.**
 
-## Implemented in 0.2.0
+The user has explicitly confirmed that the main project must be developed from the exact original APK:
+- File: `VXM-Karaoke-1.4.3-kitkat_01(1).apk`
+- SHA-256: `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`
+- Package: `com.vxm.karaoke`
 
-- Android 4.4 / API 19 compatible Java application shell; package ID is `com.nph.karaoke`.
-- Landscape TV interface.
-- Search for a song by keyword using YouTube's public Vietnamese search results page; no API key is embedded in this prototype.
-- Search result cards with title, channel, duration and thumbnail when YouTube exposes them.
-- Add a result to the waiting queue or play it immediately.
-- Add a song by pasting a supported YouTube URL or 11-character video ID.
-- Current-song / waiting-queue model using the reconstructed core `SongItem`, `SongQueue` and `YouTubeVideoIdParser`.
-- Queue actions: play selected now, prioritize, remove, advance to next.
-- Queue state is saved locally and restored when the app is reopened.
-- Embedded YouTube IFrame player in the same app window; it does not intentionally launch the standalone YouTube app.
-- Automatic next-song advance when the IFrame API reports that a video ended.
-- Basic TV remote D-pad key reporting and focusable controls.
+The standalone app in this folder was used only as an exploratory test to verify that pasting a YouTube link and starting playback could work in an embedded WebView on the test TV Box. The user confirmed that direct-link playback worked in prototype 0.1.0.
 
-## Still not implemented / not validated
+It is not a replacement for the supplied original APK and does not preserve the original phone remote, pitch processing, scoring/reactions, original search flow or other app-specific features. The prototype build workflow has been removed to avoid further CI use.
 
-- Phone remote HTTP server / pairing token.
-- Original tone/pitch processing, audience reactions and scoring.
-- Separate HDMI display routing.
-- Full feature parity with the supplied original APK.
-- Reliable keyword search on every old Android 4.4 vendor WebView/network stack.
-- Playback of every video: YouTube may restrict some videos, require sign-in/consent, or change its page markup.
-
-Search parses public YouTube search-page metadata without a Data API key. YouTube can change the HTML response or present a verification page; if that happens, search will show an error and direct-link addition remains available. The embedded player depends on the device's WebView, TLS stack and YouTube's current player.
-
-## Compatibility and installation
-
-- minSdk 19 (Android 4.4)
-- Java 8 source compatibility
-- No native libraries required
-- Installs alongside original package `com.vxm.karaoke` as `com.nph.karaoke`
-
-This remains a development prototype and must be tested on the physical Sunchip ST193 and separately on RK3128 / confirmed H3 devices. It is not a release replacement for the original APK.
+Keep this folder only as historical reference for the isolated embedded-player experiment. All future product patches must start from the exact original APK and must be kept separate from the immutable reference binary.
