@@ -1,83 +1,75 @@
-# Karaoke NPH — implementation plan based on the original APK
+# Karaoke NPH — implementation plan based on the exact original APK
 
-## Decision
+## Non-negotiable decision
 
-Karaoke NPH will be developed by reconstructing the supplied application's behavior, not by replacing it with an unrelated karaoke application. The original APKs remain immutable reference binaries; do not silently replace one APK with another when their checksums differ.
+The main product must be developed from the exact APK supplied by the user, not from the independent Karaoke prototype and not from the repository's lookalike candidate APK.
 
-## What we will preserve
+Canonical file: `VXM-Karaoke-1.4.3-kitkat_01(1).apk`  
+SHA-256: `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`  
+Package: `com.vxm.karaoke`; versionName `1.5.0`; versionCode `115`; minSdk `19`.
 
-The recovered phone remote and server implementation demonstrate these existing capabilities:
+The original user file is immutable. All work must produce a separate patched copy. The repository APK `VXM-Karaoke-1.4.3-kitkat.apk` has SHA-256 `a43ab3c97e3bfb97ce292a988f2d943a14122951dde1e3c3e6621d740d0fe72b`; its primary `classes.dex` and manifest differ. Its decompile is useful only for corroboration of components proven identical, not as a substitute for the user's APK.
 
-- Current song and playback timeline.
-- Search and add to waiting queue.
-- Play a queued song immediately, prioritize it, or remove it.
-- Pause/resume, next and seek.
-- Tone adjustment.
-- Audience reaction buttons and scoring.
-- Direct video-link addition.
-- Token-based phone-to-TV connection and disconnect/reconnect.
+## Feature preservation
 
-The supplied TV interface adds on-screen song search, a D-pad keyboard, queue cards and queue actions. Preserve the whole feature set. No feature is to be removed just because it is inconvenient to reimplement. Where the original behavior cannot yet be recovered, mark it as unknown and investigate rather than silently omitting it.
+The original app's recovered behavior includes:
 
-## Recovered architecture
+- YouTube keyword search and direct video-link parsing.
+- Current video playback and pending-song queue.
+- Add, play-now, prioritize, remove, next, pause/resume and seek.
+- TV song-selection UI, D-pad keyboard, focus navigation and queue cards.
+- Phone remote served over the local network with UUID token protection.
+- Tone/pitch processing through `PitchProcessor` and the optional native library.
+- Audience reactions and scoring.
+- Original YouTube metadata and thumbnail display.
+- Network reconnect/disconnect behavior.
 
-### 1. Original application shell
+The original local HTTP server routes are documented in [REMOTE_PROTOCOL.md](REMOTE_PROTOCOL.md). No recovered feature should be removed without explicit user instruction. Features requested for future changes (such as simplifying the registration/payment entry flow, manual IP entry, keyboard layout/visibility, overlay timeout, resolution selection, volume handling and external-display behavior) must be implemented as targeted additions after their exact code path is identified.
 
-Package: `com.vxm.karaoke`. The canonical user-supplied APK has SHA-256 `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`; its actual manifest declares version `1.5.0`, versionCode 115, minSdk 19 and targetSdk 34, despite the filename containing `1.4.3-kitkat`. The launcher activity is `MainActivity`; the application class is `SecureApplication`. The repository candidate APK is a different binary and its metadata must not be substituted for the canonical reference. See [CANONICAL_REFERENCE_APK.md](CANONICAL_REFERENCE_APK.md).
+## Exact original APK evidence
 
-### 2. Playback engine
+See [CANONICAL_REFERENCE_APK.md](CANONICAL_REFERENCE_APK.md).
 
-The player wrapper `com.vxm.karaoke.b` creates the Media3 1.4.1 player and the associated player view. Pitch adjustment is handled by `PitchProcessor` and the optional native `libkaraokepitch.so`. The final dependency choices must continue to support API 19 or use a compatible fallback.
+The exact uploaded APK's read-only DEX inventory reports 3,183 class definitions. Relevant verified types include:
 
-### API 19 playback dependency guardrail
+- `com.vxm.karaoke.MainActivity`: 32 fields and 29 methods.
+- `com.vxm.karaoke.SecureApplication`.
+- `LW0/G;`: TV search/keyboard/queue screen, 31 fields and 19 methods.
+- `LW0/t;`: queue song model.
+- Worker/callback types `LW0/A;`, `LW0/C;`, `LW0/D;`, `LW0/i;`.
 
-Media3 1.4.1 is the compatibility-preserving playback baseline identified in the reference APK. The official release notes say Media3 1.3.0 raised minSdk to 19, while Media3 1.5.0 raised it to 21. Keep all Media3 modules pinned to 1.4.1 for the KitKat build unless a separately tested API 19-compatible alternative is introduced. See [ANDROID_19_MEDIA3_COMPATIBILITY.md](ANDROID_19_MEDIA3_COMPATIBILITY.md). This version choice still requires a transitive-dependency check and real-device playback tests.
+The TV queue button callbacks have been traced: play-now changes current song, prioritize moves the selected queue entry to the front, and delete removes the matching queue UUID. The current song is stored separately from the pending list.
 
-### 3. Display routing
+Playback uses Media3 1.4.1; maintain API 19 compatibility and check the full dependency graph. The original APK bundles `armeabi-v7a` and `arm64-v8a` copies of `libkaraokepitch.so` and `libconscrypt_jni.so`.
 
-The available decompiled call sites use DisplayManager for default-display refresh-rate and size information. They do not show a dedicated Presentation/secondary-display route. If HDMI must be selected as a separate display, implement and test an explicit output-routing layer rather than assuming the original APK already provides it.
+## Critical signing constraint
 
-### 4. Local control server
+The APK checks its signing certificate during app startup. The original certificate fingerprint is recorded in [CANONICAL_REFERENCE_APK.md](CANONICAL_REFERENCE_APK.md), but the private keystore is not included in the APK. Rebuilding with a different key may trigger `SecurityException("Ứng dụng đã bị ký lại")`.
 
-The app's server handler is `W0.o`. It starts on port 8686 with an ephemeral-port fallback, uses a persisted UUID token and serves the packaged `remote.html`. Server-side route and request-validation details are recorded in `REMOTE_PROTOCOL.md`.
+Before any rebuilt APK is offered:
+1. Inspect the exact verifier call path in the canonical APK.
+2. Determine whether the original signing keystore can be obtained from the user/developer.
+3. If it cannot, implement and document the smallest deliberate change required for the user's authorized rebuild to accept its new signing identity, while retaining the rest of the app's functionality.
+4. Never claim a re-signed build will install as an update over the original; Android package signatures may prevent that. Test install/replace behavior explicitly.
+5. Keep the original APK untouched and preserve a recovery copy.
 
-### 5. User interface and assets
+## Required development workflow
 
-The supplied APK defines `LW0/G;`, the TV song-selection/queue UI. It is constructed from `MainActivity.onCreate()`; queue updates flow through `MainActivity.s()` into `LW0/G;.p(ArrayList)`. The class contains an on-screen keyboard, focus/key handling, queue cards and Play/Priority/Delete controls. The verified queue-button callback mapping and current-song transitions are documented in `TV_SELECTION_UI_RECOVERY.md`.
+1. Use the exact canonical APK bytes, verified by SHA-256, as the input to APKTool/JADX.
+2. Produce full APKTool Smali and JADX output for both DEX files from that exact APK. Label the output with the canonical hash.
+3. Identify the precise class/method/resource for each requested change before editing.
+4. Make the narrowest Smali/resource/manifest patch possible. Prefer keeping the original classes, dependencies, assets, native libraries, package ID and app flow.
+5. Rebuild from the canonical decoded project, not from the separate prototype app module.
+6. Verify APK signature, zip alignment, manifest package/minSdk/ABI, and all expected native libraries.
+7. Install and test on the Sunchip ST193 first, then on Rockchip RK3128 and a separately confirmed Allwinner H3 device.
+8. Maintain a change log: original behavior, exact changed class/method, reason, test result and rollback point.
 
-Retain the original remote HTML and app resources as reference. Changes should be additive and should not break the phone remote or TV interface.
+## Device evidence and open validation
 
-## Hardware compatibility policy
+The Sunchip ST193 diagnostic report is in [DEVICE_PROFILE_SUNCHIP_ST193.md](DEVICE_PROFILE_SUNCHIP_ST193.md). It reports Android 4.4.2/API 19, ARMv7, 1002 MB RAM, 1280×672 at 60 Hz, Wi-Fi and 42 codec entries. The hardware string `sun8i` does not uniquely prove H3. Codec enumeration does not prove playback; D-pad remained unverified in the photos. Real H.264/HEVC, remote-key, HDMI and phone-remote tests are still required.
 
-- First target: Android 4.4 / API 19 on 32-bit ARMv7.
-- Equal first-class hardware targets: Rockchip RK3128 and Allwinner H3. H3 requirements are detailed in `ALLWINNER_H3_TARGET.md`.
-- The first TV-box APK must include `armeabi-v7a`; ARM64-only builds are not acceptable.
-- Do not assume that two devices with ARMv7 CPUs expose the same hardware decoder, HDMI display behavior, TLS provider or vendor firmware APIs.
-- Use runtime capability detection and fallback behavior instead of hard-coded SoC assumptions.
-- Test playback, audio, HDMI output, phone remote and long-duration stability on each physical target.
+## Status of the independent prototype
 
-## Work sequence
+`karaoke-app/` was an exploratory, separately packaged app used only to check that direct-link embedded YouTube playback could work on the test TV Box. The user confirmed that pasting a link and starting playback worked in version 0.1.0. It is **not** the product baseline and must not be used to replace the original APK. Its separate build workflow has been disabled to avoid wasting CI resources. Do not extend that app unless the user explicitly changes the project direction.
 
-1. Complete a full Smali/JADX decompilation of the exact supplied APK's `classes.dex`; the DEX inventory is an evidence/indexing tool, not a source decompiler.
-2. Preserve and index recovered classes, callback classes, resources and native libraries from the correct reference binary.
-3. Reconstruct the TV keyboard, D-pad navigation, search-result cards and the verified queue action callbacks.
-4. Reconstruct the hybrid YouTube search flow (direct URL parsing, YouTube HTML results, then Data API fallback) as documented in `YOUTUBE_SEARCH_PIPELINE.md`.
-5. Finish framework-independent Java core components based on confirmed DEX behavior. The current set includes song metadata tags, YouTube video-ID parsing, search URL building, song identity and waiting-queue state.
-6. Reconstruct a reproducible Android source project with a documented API 19-compatible toolchain.
-7. Build a minimal API 19 validation APK before restoring the full features.
-8. Integrate tested core components with Android UI, search workers, local remote server and Media3 playback.
-9. Implement secondary-display routing only if HDMI testing on the target devices requires it.
-10. Run the full feature-parity and hardware acceptance matrix independently on RK3128 and Allwinner H3, including ABI/JNI fallback, MediaCodec discovery, HDMI topology and long playback stability.
-11. Resolve signing and installation strategy before creating a release APK.
-
-## Current status and limitations
-
-- The repository/CI artifact was downloaded and extracted successfully. It contains JADX Java and APKTool Smali outputs for the repository APK; JADX finished with 24 errors and exit code 3. That APK is not identical to the supplied reference APK.
-- The uploaded APK SHA-256 is `ea17de70810a3c5f4a17e256d97263dc12774f89e9ebd9e6fe95cd890889f8d8`. Its `classes.dex` SHA-256 is `57f25b0773a75a0b6a0865ac07d3ce4ed9cfede656bbb3ee9e1f2d9a5e35d5ba`; `classes2.dex` matches the repository APK. The repository candidate's primary DEX differs. Do not substitute the CI Java output for the supplied primary DEX.
-- A read-only DEX inventory of the supplied APK confirmed 3,183 class definitions across the two DEX files. `LW0/G;` has 31 fields and 19 methods; its strings and method-call references establish the TV search keyboard, focus navigation, queue display and Play/Priority/Delete controls. The inventory tool is `scripts/dex_inventory.py`; the parser tests and repository-APK integration test pass. This is not a complete source decompilation.
-- The TV queue callback mapping has been traced to its actual DEX switch: PHÁT sets the selected waiting item as current; ƯU TIÊN moves it to index zero; XÓA removes the matching pending item. Queue completion advances the first waiting item into current.
-- Three framework-independent Java components have been reconstructed: `SongMetadataParser`, `YouTubeVideoIdParser`, `YouTubeSearchRequestBuilder`, `SongItem` and `SongQueue`. They compile against the Java 8 API surface using `javac --release 8`. GitHub Actions reports 6 metadata tests, 12 YouTube URL parser tests, 6 search URL builder tests, 8 queue tests and 6 song model tests passing (38 core tests in total). They are not yet integrated into an Android application module.
-- The CI workflow decompiles the repository APK candidate (not the canonical uploaded APK) and compares its binary entries with the supplied reference. The workflow and artifacts are now labelled as candidate decompilation to avoid confusing them with a full decompilation of the user's primary DEX.
-- The repository includes standard-library tools to inventory APK ABI folders and parse Android binary manifests. The latest Python and Java CI checks pass; candidate checks enforce minSdk no higher than API 19 and require `armeabi-v7a`.
-- The app validates its signing-certificate digest at startup. A release signed with a different key will fail that check unless the original signing key is available or a deliberate, documented integrity-check strategy is chosen. The original private signing keystore is not present in the APK.
-- No new APK has been built or tested on physical hardware yet. Allwinner H3 and RK3128 are both explicit first-release targets; the repository currently documents and enforces the target requirements, but neither device can yet be claimed as physically validated.
+The separate Device Check APK remains a diagnostic utility only.
