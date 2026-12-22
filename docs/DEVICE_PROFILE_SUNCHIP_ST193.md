@@ -30,14 +30,14 @@ This record is based on photographs of the screen produced by the separate `Kara
 
 ## Video codec inventory
 
-The diagnostic screen reported **42 Android codec entries**. Visible decoder examples include:
+The Device Check 0.1.1 screen reported **42 Android codec entries**. Across the supplied photographs, the following decoder names and MIME types are visible:
 
-- Allwinner vendor decoders visible across the supplied photos: MJPEG (`video/jpeg`), MPEG-1 (`video/mpeg1`), MPEG-2 (`video/mpeg2`), MPEG-4 (`video/mp4v-es`), Microsoft MPEG-4 v1/v2 (`video/x-ms-mpeg4v1`, `video/x-ms-mpeg4v2`), DivX (`video/divx`), Xvid (`video/xvid`), H.263/3GPP (`video/3gpp`), FLV1 (`video/flv1`), RVG2 (`video/rv-g2`), WMV1/WMV2, VC-1, VP6, AVC/H.264 (`video/avc`) and HEVC/H.265 (`video/hevc`).
+- Allwinner vendor decoders visible across the supplied photos: MJPEG (`video/jpeg`), MPEG-1 (`video/mpeg1`), MPEG-2 (`video/mpeg2`), MPEG-4 (`video/mp4v-es`), Microsoft MPEG-4 v1/v2 (`video/x-ms-mpeg4v1`, `video/x-ms-mpeg4v2`), DivX (`video/divx`), Xvid (`video/xvid`), H.263/3GPP (`video/3gpp`), FLV1 (`video/flv1`), RVG2 (`video/rv-g2`), WMV1 (`video/wmv1`), WMV2 (`video/wmv2`), VC-1 (`video/wvc1`), VP6 (`video/x-vnd.on2.vp6` and `video/x-vp6`), AVC/H.264 (`video/avc`) and HEVC/H.265 (`video/hevc`).
 - Android/Google software decoders: MPEG-4, H.263/3GPP, VP8 and VP9.
 
 The photographed report shows decoder names and MIME types. It does **not** establish supported profiles, maximum resolution/frame rate, hardware acceleration for every format, or successful playback. Those require capability inspection and playback tests on this exact firmware.
 
-The later photograph makes the Microsoft MPEG-4 v1/v2, DivX, Xvid, H.263/3GPP and FLV1 entries directly visible. Several of those entries report color format `0x13`; the firmware often omits profile/level data. This remains codec enumeration evidence only.
+The later photographs also directly show RVG2, WMV1, WMV2, VC-1 and two VP6 MIME mappings (`video/x-vnd.on2.vp6` and `video/x-vp6`). The displayed color format is `0x13` for these vendor entries; profile/level is frequently not reported by the firmware. This remains codec enumeration evidence only.
 
 ## Interpretation and limits
 
