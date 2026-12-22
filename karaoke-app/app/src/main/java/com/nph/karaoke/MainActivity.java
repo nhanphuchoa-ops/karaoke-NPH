@@ -287,8 +287,7 @@ public final class MainActivity extends Activity {
         try {
             String videoId = YouTubeVideoIdParser.parse(raw);
             YouTubeSearchResult simple = new YouTubeSearchResult(videoId,
-                    "YouTube video " + videoId, "", "", "",
-                    "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg");
+                    "YouTube video " + videoId, "", "");
             addSearchResult(simple, false);
             searchInput.setText("");
         } catch (IllegalArgumentException notALink) {
