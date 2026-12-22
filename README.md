@@ -39,6 +39,7 @@ Ho so ST193: [docs/DEVICE_PROFILE_SUNCHIP_ST193.md](docs/DEVICE_PROFILE_SUNCHIP_
 - Core Java (phan parse YouTube va queue) da co bo test doc lap; se duoc tich hop vao ban goc co kiem soat, khong phai thay the APK.
 - Device Check da chay tren ST193.
 - Da tao ban patch nho tu dung APK goc: timer an overlay 120 giay va xu ly nhanh certificate verifier de test-ban ky lai co the khoi dong. Artifact va canh bao cai dat duoc ghi tai `docs/PATCH_01_ORIGINAL_2MIN_OVERLAY.md`. Chua cai/kiem thu ban patch nay tren ST193; can test thuc te truoc khi coi la dat.
+- Da tao Patch 02 tren ban test goc: cham nua man hinh ben trai mo bang tim/chon bai; cham nua man hinh ben phai mo danh sach bai da chon/hang cho. Patch dung lai `LW0/G;.k(Z)` va `MainActivity.s()` cua giao dien goc, giu timer 2 phut va cung chu ky voi ban patch truoc. Artifact va chi tiet kiem tra: `docs/PATCH_02_TOUCH_SCREEN_PANELS.md`. Build da qua kiem tra DEX/ZIP/JAR, nhung thao tac cham tren ST193 van cho user test.
 - Karaoke prototype doc lap 0.1/0.2 chi la thu nghiem ky thuat, khong phai nen tang chinh. Workflow build prototype da duoc go bo.
 
 ## Quy trinh tiep theo
