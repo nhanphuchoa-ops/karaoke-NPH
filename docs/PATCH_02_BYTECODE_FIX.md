@@ -21,7 +21,7 @@ The original player, remote HTML, queue implementation, native pitch libraries, 
 - File: `VXM-Karaoke-Touch-Panels-Fix-Test.apk`
 - Size: 6,393,098 bytes
 - APK SHA-256: `d1b2993105c0e0f177bbf03e39c5d9eb1d6267b5137b8059fe686624afcb0bad`
-- Primary DEX SHA-256: `TO_BE_FILLED`
+- Primary DEX SHA-256: `c17af439e97c7f5511e1ee973a65b0938d9304049c7b4a8db516814c8e490097`
 - Package: `com.vxm.karaoke`
 - Manifest unchanged from the original-derived build; minSdk remains API 19 (Android 4.4).
 
