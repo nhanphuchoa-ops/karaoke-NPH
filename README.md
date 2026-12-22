@@ -38,7 +38,8 @@ Ho so ST193: [docs/DEVICE_PROFILE_SUNCHIP_ST193.md](docs/DEVICE_PROFILE_SUNCHIP_
 - Phone remote server va cac endpoint goc da duoc ghi tai [docs/REMOTE_PROTOCOL.md](docs/REMOTE_PROTOCOL.md).
 - Core Java (phan parse YouTube va queue) da co bo test doc lap; se duoc tich hop vao ban goc co kiem soat, khong phai thay the APK.
 - Device Check da chay tren ST193.
-- Karaoke prototype doc lap 0.1/0.2 chi la thu nghiem ky thuat, khong phai nen tang chinh va khong nen tiep tuc dau tu them.
+- Da tao ban patch nho tu dung APK goc: timer an overlay 120 giay va xu ly nhanh certificate verifier de test-ban ky lai co the khoi dong. Artifact va canh bao cai dat duoc ghi tai `docs/PATCH_01_ORIGINAL_2MIN_OVERLAY.md`. Chua cai/kiem thu ban patch nay tren ST193; can test thuc te truoc khi coi la dat.
+- Karaoke prototype doc lap 0.1/0.2 chi la thu nghiem ky thuat, khong phai nen tang chinh. Workflow build prototype da duoc go bo.
 
 ## Quy trinh tiep theo
 
