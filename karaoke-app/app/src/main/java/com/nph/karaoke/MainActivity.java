@@ -286,7 +286,7 @@ public final class MainActivity extends Activity {
         }
         try {
             String videoId = YouTubeVideoIdParser.parse(raw);
-            SearchResult simple = new SearchResult(videoId,
+            YouTubeSearchResult simple = new YouTubeSearchResult(videoId,
                     "YouTube video " + videoId, "", "", "",
                     "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg");
             addSearchResult(simple, false);
@@ -795,25 +795,6 @@ public final class MainActivity extends Activity {
     private static final class SearchOutcome {
         List<YouTubeSearchClient.SearchResult> results;
         String error;
-    }
-
-    private static final class SearchResult {
-        final String videoId;
-        final String title;
-        final String channel;
-        final String duration;
-        final String views;
-        final String thumbnailUrl;
-
-        SearchResult(String videoId, String title, String channel,
-                     String duration, String views, String thumbnailUrl) {
-            this.videoId = videoId;
-            this.title = title;
-            this.channel = channel;
-            this.duration = duration;
-            this.views = views;
-            this.thumbnailUrl = thumbnailUrl;
-        }
     }
 
     private static final class YouTubeSearchResult {
