@@ -11,7 +11,7 @@
 
 Exact Android build, vendor firmware, RAM and hardware decoder capabilities vary by device. A chip name alone is not enough to guarantee compatibility.
 
-The H3-specific build and device acceptance requirements are recorded in [ALLWINNER_H3_TARGET.md](ALLWINNER_H3_TARGET.md).
+The H3-specific build and device acceptance requirements are recorded in [ALLWINNER_H3_TARGET.md](ALLWINNER_H3_TARGET.md). The separate Sunchip ST193 diagnostic observations are recorded in [DEVICE_PROFILE_SUNCHIP_ST193.md](DEVICE_PROFILE_SUNCHIP_ST193.md); ST193 is not yet confirmed to contain an H3 SoC.
 
 ## Build strategy
 
@@ -63,7 +63,7 @@ Each device must pass independently. H3 success does not imply RK3128 success, a
 - The reference DEX contains Android media codec and display-related class references. This is a lead for further investigation, not proof that external display behavior works on every device.
 - Do not claim RK3128 or H3 support until installation, playback, audio, phone remote and HDMI output have been tested on the respective physical device.
 
-## Next engineering tasks
+## First physical device evidence: Sunchip ST193\n\nA diagnostic APK has successfully installed and launched on one Sunchip ST193 unit. Android reported Android 4.4.2 / API 19, `armeabi-v7a` primary ABI, 1002 MB total RAM, 1280 × 672 at 60 Hz, one Android display (ID 0), Wi-Fi connected, and 42 codec entries including Allwinner AVC/H.264 and HEVC/H.265 decoder names. This is evidence of installation and system/codec enumeration only. It is not proof of actual video playback, hardware acceleration, HDMI routing, D-pad input, or H3 silicon identity. The reported `sun8i` hardware string is shared by several Allwinner SoCs and must not be used alone to identify H3.\n\nThe D-pad test footer remained at “no key received” in the supplied photos. Remote key delivery is therefore an open test. The exact device observations and test requirements are in [DEVICE_PROFILE_SUNCHIP_ST193.md](DEVICE_PROFILE_SUNCHIP_ST193.md).\n\n## Next engineering tasks
 
 1. Decode the binary manifest and verify `minSdkVersion`, `targetSdkVersion`, version code/name and component declarations from the canonical supplied APK.
 2. Inspect DEX call sites for media playback, display selection, HTTP server routes and pitch processing.
