@@ -54,14 +54,14 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           mkdir -p dist
-          cp "$APK" dist/Karaoke-NPH-Prototype-0.1.0.apk
+          cp "$APK" dist/Karaoke-NPH-Prototype-0.2.0.apk
           sha256sum dist/Karaoke-NPH-Prototype-0.1.0.apk > dist/SHA256SUMS.txt
           cp /tmp/apk-badging.txt dist/apk-badging.txt
 
       - name: Upload prototype APK
         uses: actions/upload-artifact@v4
         with:
-          name: karaoke-nph-prototype-0.1.0
+          name: karaoke-nph-prototype-0.2.0
           path: dist/
           if-no-files-found: error
           retention-days: 14
