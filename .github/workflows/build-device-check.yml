@@ -54,7 +54,7 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           mkdir -p dist
           cp "$APK" dist/karaoke-nph-device-check-0.1.1-test.apk
-          sha256sum dist/karaoke-nph-device-check-0.1.0-test.apk > dist/SHA256SUMS.txt
+          sha256sum dist/karaoke-nph-device-check-0.1.1-test.apk > dist/SHA256SUMS.txt
           cp /tmp/apk-badging.txt dist/apk-badging.txt
 
       - name: Upload test APK
