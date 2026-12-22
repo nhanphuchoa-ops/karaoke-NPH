@@ -187,7 +187,7 @@ public final class MainActivity extends Activity {
 
         out.append("\nKIEM TRA UNG DUNG\n----------------------------------------\n");
         out.append(line("Application ID", getPackageName()));
-        out.append(line("App version", "0.1.0-test"));
+        out.append(line("App version", "0.1.1-test"));
         out.append(line("Native JNI bundled", "Khong - ban nay chi kiem tra ART/MediaCodec"));
         out.append(line("D-pad test", "Nhan phim len/xuong/trai/phai/OK tren remote"));
 
@@ -204,19 +204,45 @@ public final class MainActivity extends Activity {
                 MediaCodecInfo info = MediaCodecList.getCodecInfoAt(i);
                 if (info.isEncoder()) continue;
                 String[] types = info.getSupportedTypes();
-                StringBuilder videoTypes = new StringBuilder();
+                boolean hasVideo = false;
                 for (int j = 0; j < types.length; j++) {
                     String type = types[j].toLowerCase(Locale.US);
-                    if (type.startsWith("video/")) {
-                        if (videoTypes.length() > 0) videoTypes.append(", ");
-                        videoTypes.append(type);
+                    if (!type.startsWith("video/")) continue;
+                    hasVideo = true;
+                    out.append("  ").append(info.getName()).append("\n");
+                    out.append("    MIME: ").append(type).append("\n");
+                    try {
+                        MediaCodecInfo.CodecCapabilities caps =
+                                info.getCapabilitiesForType(types[j]);
+                        if (caps.profileLevels != null && caps.profileLevels.length > 0) {
+                            out.append("    Profile/level:");
+                            for (int k = 0; k < caps.profileLevels.length; k++) {
+                                out.append(" ")
+                                        .append(caps.profileLevels[k].profile)
+                                        .append("/")
+                                        .append(caps.profileLevels[k].level);
+                            }
+                            out.append("\n");
+                        } else {
+                            out.append("    Profile/level: khong duoc firmware bao cao\n");
+                        }
+                        if (caps.colorFormats != null && caps.colorFormats.length > 0) {
+                            out.append("    Color formats:");
+                            int limit = Math.min(caps.colorFormats.length, 8);
+                            for (int k = 0; k < limit; k++) {
+                                out.append(" 0x")
+                                        .append(Integer.toHexString(caps.colorFormats[k]));
+                            }
+                            if (caps.colorFormats.length > limit) out.append(" ...");
+                            out.append("\n");
+                        }
+                    } catch (Throwable capabilityError) {
+                        out.append("    Capability query: ")
+                                .append(capabilityError.getClass().getSimpleName())
+                                .append("\n");
                     }
                 }
-                if (videoTypes.length() > 0) {
-                    out.append("  ").append(info.getName()).append("\n");
-                    out.append("    ").append(videoTypes).append("\n");
-                    shown++;
-                }
+                if (hasVideo) shown++;
             }
             if (shown == 0) out.append("  Khong tim thay video decoder trong danh sach.\n");
         } catch (Throwable error) {
@@ -239,20 +265,32 @@ public final class MainActivity extends Activity {
     }
 
     @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        String name;
-        switch (keyCode) {
-            case KeyEvent.KEYCODE_DPAD_UP: name = "LEN"; break;
-            case KeyEvent.KEYCODE_DPAD_DOWN: name = "XUONG"; break;
-            case KeyEvent.KEYCODE_DPAD_LEFT: name = "TRAI"; break;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: name = "PHAI"; break;
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER: name = "OK / ENTER"; break;
-            case KeyEvent.KEYCODE_BACK: name = "BACK"; break;
-            default: name = "KEYCODE_" + keyCode; break;
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        String name = keyName(event.getKeyCode());
+        if (name != null) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                keyCount++;
+                if (keyView != null) {
+                    keyView.setText("D-pad: " + name + "  |  So lan nhan: "
+                            + keyCount + "  |  keyCode=" + event.getKeyCode());
+                }
+            }
+            // Capture navigation keys before a focused child view can consume them.
+            return true;
         }
-        keyCount++;
-        keyView.setText("D-pad: " + name + "  |  So lan nhan: " + keyCount);
-        return super.onKeyDown(keyCode, event);
+        return super.dispatchKeyEvent(event);
+    }
+
+    private String keyName(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DPAD_UP: return "LEN";
+            case KeyEvent.KEYCODE_DPAD_DOWN: return "XUONG";
+            case KeyEvent.KEYCODE_DPAD_LEFT: return "TRAI";
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return "PHAI";
+            case KeyEvent.KEYCODE_DPAD_CENTER:
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER: return "OK / ENTER";
+            default: return null;
+        }
     }
 }
