@@ -1,3 +1,5 @@
+> **Superseded for installation:** the first Patch 02 APK contained incorrectly encoded Dalvik instructions in `dispatchTouchEvent`, which caused the app to stop during launch on the user's Android 4.4 device. Use the corrective artifact documented in `PATCH_02_BYTECODE_FIX.md`, not the original `VXM-Karaoke-Original-Touch-Panels-Test.apk`.
+
 # Original APK patch 02 — touch-screen panel selection
 
 ## Source and parent build
